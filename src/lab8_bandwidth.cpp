@@ -3,11 +3,11 @@
  *  Lab 8 - 8.6 Bandwidth test + movement monitor: one firmware, role by jumper
  * =============================================================================
  *
- *  Version: v8.7.0   (shown in the web page header, the browser tab, and printed
+ *  Version: v8.7.2   (shown in the web page header, the browser tab, and printed
  *                     at boot as "FW_VERSION ...")
  *    Scheme: v8.SECTION.N, tracking the lab outline. The last digit increments
  *            on every change within a section - a fix or small feature (next:
- *            v8.7.1). New functional growth opens the next section and resets
+ *            v8.7.2). New functional growth opens the next section and resets
  *            the last digit (e.g. v8.7.0).
  *
  *    v8.6 / 8.6.1: movement monitor (A/B/C vs router, calibration, web page)
@@ -16,6 +16,11 @@
  *                  per-packet-size chart grid (throughput + RTT, last 20 runs)
  *                  on the web page, and the shaded r-test gap on the movement
  *                  charts.
+ *    v8.7.2 (8.7):  print fw=<ver> in the periodic POWER and MOVE lines, so the
+ *                   running version is visible without a reset. One KFwVer const.
+ *    v8.7.1 (8.7):  board C skips the PIR (it false-triggers on the bench); PIR
+ *                   stays on board B only. INA226 power demo runs on C, and the
+ *                   MOVE line now carries c_p_mw so A shows C's power too.
  *    v8.7.0 (8.7):  windowed UDP throughput test (Serial command `w`). A blasts
  *                  a one-way burst and the receiver reports throughput, packet
  *                  loss (from sequence numbers) and RFC 3550 jitter. Targets an
@@ -108,7 +113,7 @@
  *      MOVE uptime_s=<s> a_rssi=<dBm> a_sd=<dB> a_drop=<dB> a_move=<0|1>
  *           b_ok=<0|1> b_rssi=<dBm> b_sd=<dB> b_drop=<dB> b_move=<0|1>
  *           b_pir=<0|1> b_pir_any=<0|1> b_p_mw=<mW>
- *           c_ok=<0|1> c_rssi=<dBm> c_sd=<dB> c_drop=<dB> c_move=<0|1>
+ *           c_ok=<0|1> c_rssi=<dBm> c_sd=<dB> c_drop=<dB> c_move=<0|1> c_p_mw=<mW>
  *    B's answer to MEAS?:
  *      MEAS rssi=<dBm> sd=<dB> n=<samples> pir=<0|1> pir_any=<0|1>
  *           pir_edges=<n> v=<V> i_ma=<mA> p_mw=<mW>
@@ -185,6 +190,8 @@ constexpr uint8_t KInaRegManufId = 0xFE;         // 0x5449 = "TI"
 //  State
 // ---------------------------------------------------------------------------
 bool isEchoServer = false;
+bool pirActive    = false;         // PIR sampled only on board B; board C skips it (v8.7.1)
+constexpr char KFwVer[] = "8.7.2"; // one source of truth; printed at boot and in POWER/MOVE
 
 lab8::Credentials     credentials;
 LiquidCrystal_PCF8574 lcd(KLcdAddress);
@@ -388,7 +395,7 @@ bool sampleWindow() {
     window.lastSampleMs = millis();
 
     window.samples[window.count++] = WiFi.RSSI();   // from the router's frames
-    if (isEchoServer) {
+    if (pirActive) {
         int pir = digitalRead(KPinPir);
         if (pir) window.pirAny = true;
         if (pir && !window.lastPir) window.pirEdges++;
@@ -504,7 +511,7 @@ bool handleEchoPacket() {                         // returns true if a packet wa
                          "MEAS rssi=%d sd=%.2f n=%d pir=%d pir_any=%d pir_edges=%d "
                          "v=%.3f i_ma=%.1f p_mw=%.0f",
                          lastWindow.median, lastWindow.spread, lastWindow.n,
-                         digitalRead(KPinPir), lastWindow.pirAny ? 1 : 0, lastWindow.pirEdges,
+                         pirActive ? digitalRead(KPinPir) : 0, lastWindow.pirAny ? 1 : 0, lastWindow.pirEdges,
                          p.volts, p.milliamps, p.milliwatts);
         udp.beginPacket(remoteIp, remotePort);
         udp.write((const uint8_t*)reply, n);
@@ -526,10 +533,10 @@ void echoLoop() {
     if (millis() - lastPowerMillis >= KPowerIntervalMs) {
         lastPowerMillis = millis();
         Power p = readPower();
-        Serial.printf("POWER uptime_s=%lu v=%.3f i_ma=%.1f p_mw=%.0f echoed=%lu rejected=%lu pir=%d rssi=%d\n",
-                      (unsigned long)(millis() / 1000), p.volts, p.milliamps, p.milliwatts,
+        Serial.printf("POWER uptime_s=%lu fw=%s v=%.3f i_ma=%.1f p_mw=%.0f echoed=%lu rejected=%lu pir=%d rssi=%d\n",
+                      (unsigned long)(millis() / 1000), KFwVer, p.volts, p.milliamps, p.milliwatts,
                       (unsigned long)echoedPackets, (unsigned long)rejectedPackets,
-                      digitalRead(KPinPir), (int)WiFi.RSSI());
+                      pirActive ? digitalRead(KPinPir) : 0, (int)WiFi.RSSI());
     }
 }
 
@@ -813,12 +820,12 @@ void reportMovement() {
         bMove = b.ok && b.sd > KMoveSpreadDb;
         cMove = c.ok && c.sd > KMoveSpreadDb;
     }
-    Serial.printf("MOVE uptime_s=%lu a_rssi=%d a_sd=%.2f a_drop=%.1f a_move=%d "
+    Serial.printf("MOVE uptime_s=%lu fw=%s a_rssi=%d a_sd=%.2f a_drop=%.1f a_move=%d "
                   "b_ok=%d b_rssi=%d b_sd=%.2f b_drop=%.1f b_move=%d b_pir=%d b_pir_any=%d b_p_mw=%.0f "
-                  "c_ok=%d c_rssi=%d c_sd=%.2f c_drop=%.1f c_move=%d\n",
-                  (unsigned long)(millis() / 1000), aRssi, aSd, aDrop, aMove ? 1 : 0,
+                  "c_ok=%d c_rssi=%d c_sd=%.2f c_drop=%.1f c_move=%d c_p_mw=%.0f\n",
+                  (unsigned long)(millis() / 1000), KFwVer, aRssi, aSd, aDrop, aMove ? 1 : 0,
                   b.ok ? 1 : 0, b.rssi, b.sd, bDrop, bMove ? 1 : 0, b.pir, b.pirAny, b.p,
-                  c.ok ? 1 : 0, c.rssi, c.sd, cDrop, cMove ? 1 : 0);
+                  c.ok ? 1 : 0, c.rssi, c.sd, cDrop, cMove ? 1 : 0, c.p);
 
     MoveSample& h = history[historyNext];
     h.uptimeS = millis() / 1000;
@@ -844,7 +851,7 @@ void reportMovement() {
 const char KPageHtml[] PROGMEM = R"HTML(<!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Lab 8 movement v8.7.0</title>
+<title>Lab 8 movement v8.7.2</title>
 <style>
 :root{--bg:#f6f5f2;--card:#fff;--ink:#1d1d1b;--mute:#6b6a66;--line:#e2e0da;
 --a:#2563eb;--b:#d97706;--c:#059669;--pir:rgba(120,120,120,.16);--move:#dc2626}
@@ -867,7 +874,7 @@ canvas{width:100%;height:200px;display:block}
 .key{font-size:13px;color:var(--mute)}.key i{display:inline-block;width:12px;height:3px;margin:0 4px 3px 10px;vertical-align:middle}
 h1 .ver{font-size:14px;color:var(--mute);font-weight:400;margin-left:8px}
 </style></head><body><main>
-<h1>Lab 8 &ndash; movement monitor<span class="ver">v8.7.0</span></h1>
+<h1>Lab 8 &ndash; movement monitor<span class="ver">v8.7.2</span></h1>
 <p id="info">Waiting for data&hellip;</p>
 <div class="boxes">
 <div class="box"><b>Link A &ndash; router</b><span id="ma">&ndash;</span></div>
@@ -1216,10 +1223,11 @@ void setup() {
     isEchoServer = digitalRead(KPinRole) == LOW;
     pinMode(KPinNode, INPUT_PULLUP);
     bool isBoardC = isEchoServer && digitalRead(KPinNode) == LOW;
+    pirActive = isEchoServer && !isBoardC;            // board C has no PIR (false-triggers on the bench)
     // HC-SR501 drives the line itself; the pull-down keeps an unconnected pin at 0.
-    if (isEchoServer) pinMode(KPinPir, INPUT_PULLDOWN);
+    if (pirActive) pinMode(KPinPir, INPUT_PULLDOWN);
     const char* hostName = !isEchoServer ? KControllerName : (isBoardC ? KEcho2Name : KEchoName);
-    Serial.println("FW_VERSION v8.7.0");
+    Serial.printf("FW_VERSION v%s\n", KFwVer);
     Serial.printf("ROLE role=%s host=%s\n", isEchoServer ? "echo" : "controller", hostName);
 
     Wire.begin(KBusSda, KBusScl, KBusHz);
