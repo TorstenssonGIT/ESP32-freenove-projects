@@ -301,7 +301,37 @@ allows.
 
 ---
 
-# 9. Summary
+# 9. Sustainable development
+
+Sustainability for this project has three sides — environmental, social/ethical, and
+economic — and most of it falls straight out of the energy and design work above.
+
+**Environmental.** The energy work *is* the environmental work: duty cycling and the
+sleep modes (§3–4), the step-by-step optimisation (§6), and doing the detection **on the
+node instead of in the cloud** (§7) all cut the average current, and lower energy means
+lower lifetime environmental cost. Materials matter too: the system is built from
+reusable off-the-shelf dev kits, updated over USB (no throw-away hardware), and the
+radar **reflector is made of card and foil** (λ/4 "papperslöjd") rather than moulded
+plastic or machined metal — near-zero material cost and recyclable.
+
+**Social / ethical.** Movement detection is privacy-sensitive, so the design was made
+to collect **no PII**. PII — *Personally Identifiable Information* (personuppgifter) — is
+any data that can be tied to a specific person: a name, a MAC address, an exact location,
+or a record of who moved where and when. This system measures only **anonymous radio
+signals** (RSSI and spread): it can tell that *something* moved, not *who*. It stores
+nothing about individuals, keeps all traffic on the LAN (nothing goes to the cloud), and
+logs no MAC addresses, SSIDs or neighbouring networks — as set out in the security
+analysis. That is **responsible design**: a privacy-sensitive function (sensing movement
+in a room) built so that it does not intrude on anyone's privacy.
+
+**Economic.** Cheap standard components and low average current give long battery life
+and low running cost, which keeps the system practical to deploy and maintain.
+
+**Agenda 2030.** The project touches SDG 7 (affordable, clean energy — low power), SDG 9
+(industry, innovation, infrastructure — efficient edge sensing) and SDG 12 (responsible
+consumption and production — reusable kits, the card/foil reflector, no e-waste).
+
+# 10. Summary
 
 - Runtime is a calculation: capacity ÷ **average** current, and average current is set
   by **duty cycle**, not peak draw.
