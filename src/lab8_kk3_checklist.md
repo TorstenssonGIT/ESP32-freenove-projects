@@ -4,7 +4,7 @@ Purpose: make sure every KK3 topic lands in a **building block** document. KK3 i
 (the completion/overview report) is assembled from these at delivery; this table is its
 skeleton. Status: ✅ done · 🟡 partial · ⬜ to do.
 
-Last updated: 2026-11-24.
+Last updated: 2026-11-27.
 
 ## KK3 lesson topics → where they live
 
@@ -18,7 +18,7 @@ Last updated: 2026-11-24.
 | Från energibudget till optimering, steg för steg | `lab8_kk3_energy.md` §6 | ✅ |
 | Radiooptimering + beräkning på noden (edge vs cloud) | `lab8_kk3_energy.md` §7 | ✅ |
 | Minnes- & CPU-optimering (real RAM/flash, threads) | `lab8_kk3_energy.md` §8 | ✅ |
-| (§9 Hållbar utveckling) | — dropped by request | ⬜ n/a |
+| Hållbar utveckling (miljö, socialt/etiskt, ekonomiskt; Agenda 2030; no PII) | `lab8_kk3_energy.md` §9 | ✅ |
 
 ## Project-completion items (KK3 = "all documents complete + energy/resource usage")
 
@@ -32,6 +32,13 @@ Last updated: 2026-11-24.
 | Finding: Wi-Fi spread leads the PIR on approach | `lab8_wifi.md` (movement test) | ✅ |
 | Supply check: A+motor on KVM 100 W USB-C; B on 5 V/3 A power bank | `lab8_kk3_energy.md` §2, §4 | ✅ |
 | Regulator is a linear LDO (verified, DevKitC-1) | `lab8_kk3_energy.md` §2, §5 | ✅ |
+| Wi-Fi performance investigation (why ~3 Mbit/s): w-test + iperf3 (v8.7.0) | `lab8_wifi_performance.md`; `lab8_wifi.md` §8.7 | ✅ |
+| w windowed UDP throughput test, hardware-verified (ESP ~11, link ~48 Mbit/s) | firmware v8.7.0; `udp_perf.py` | ✅ |
+| Radar reflector (block 7, phase 1): build rig + sweep RSSI vs angle | `lab8_radar_reflector.md`; firmware | ⬜ to build & test |
+
+> Note: the **INA226 power demo** (`lab8_ina226_demo.*`, firmware v8.7.1) is a standalone
+> demo under **building block 8** (sensor/power test), not a KK3 deliverable. The INA226
+> *energy numbers* it feeds do land in KK3 via `lab8_kk3_energy.md` §2.
 
 ## Documents in the KK3 set (all final, English)
 
@@ -44,10 +51,26 @@ Last updated: 2026-11-24.
 | `lab8_wifi_security_analysis.md` (+PDF) | Assets, threats, credential protection | final |
 | `lab8_kk2_design_report.md` (+PDF) | KK2 overview (links the above) | final |
 | `lab8_kk3_energy.md` (+PDF) | **New:** energy + resource usage | done |
+| `lab8_wifi_performance.md` (+PDF) | **New:** Wi-Fi performance (w-test + iperf3) | done |
 | `lab8_kk3_design_report` | **KK3 overview — assemble at delivery** | ⬜ not started (by choice) |
+
+## Remaining work (to finish KK3)
+
+1. ⬜ **8.7.1 demo** — flash and hardware-test v8.7.1: PIR off on C, `c_p_mw` on A's
+   MOVE line, INA226 power on C (idle + under load). Then verified merge.
+2. ⬜ **Build the reflector rig and test** — block 7, phase 1: build the papperslöjd
+   reflector (λ/4 foil/card on the motor axis), phase-1 firmware (one turn, log RSSI
+   vs angle via the TMAG5273 index), hardware test.
+3. ⬜ **Finish KK3** — assemble the KK3 overview report from this table at delivery.
 
 ## Open / deferred
 
+- ⬜ **Multi-threaded web server / sampler (FreeRTOS task + mutex)** — move the web
+  server and sampler off `loopTask` onto their own task so the page stays responsive
+  during the blocking `r`/`w` test (removes the shaded freeze). Analysis in
+  `lab8_wifi_rt_design.md` §8.2 / `lab8_kk3_energy.md` §8.1. **Sequencing: keep the
+  current single-threaded design until the reflector system is up and running, then
+  do this** — it is not a necessity, so no risk to the working build before then.
 - ⬜ **KK3 overview report** — deliberately deferred; assemble from this table at delivery.
 - ⬜ **Swedish Word versions** — all docs; deferred until delivery (no translation before then).
 - 🟡 Optional KK2-conclusion line: add "Wi-Fi leads the PIR on approach" to the KK2
