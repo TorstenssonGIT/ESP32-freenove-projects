@@ -28,3 +28,14 @@ git status
 git add .gitignore
 git commit -m "Stop tracking lazy.txt (local notes file)"
 git push -u origin lab8/untrack-lazy-txt
+
+
+esptool --chip esp32s3 --port COM3 write_flash 0x10000 ../build/lab8_demo.bin
+esptool --chip esp32s3 --port COM3 write_flash 0x10000 ../build/lab8_v8.7.2.bin
+
+esptool --chip esp32s3 --port COM4 write_flash 0x10000 ../build/lab8_v8.7.2.bin
+
+esptool --chip esp32s3 --port COM5 write_flash 0x10000 ../build/lab8_demo.bin
+esptool --chip esp32s3 --port COM5 write_flash 0x10000 ../build/lab8_v8.7.2.bin
+
+
