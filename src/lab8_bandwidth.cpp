@@ -450,7 +450,7 @@ bool handleEchoPacket() {                         // returns true if a packet wa
     if (length >= 6 && memcmp(rxBuffer, "WSTART", 6) == 0) {
         perfRx = PerfRx();
         perfRx.active = true;
-        udp.beginPacket(remoteIp, remotePort); udp.write((const uint8_t*)"WOK", 3); udp.endPacket();
+        udp.beginPacket(remoteIp, remotePort); udp.write(reinterpret_cast<const uint8_t*>("WOK"), 3); udp.endPacket();
         return true;
     }
     // WEND: reply with the window's statistics.
@@ -462,7 +462,7 @@ bool handleEchoPacket() {                         // returns true if a packet wa
                          (unsigned long)perfRx.pkts, (unsigned long)perfRx.bytes, (unsigned long)durUs,
                          (unsigned long)(perfRx.haveSeq ? perfRx.maxSeq : 0), perfRx.jitterUs,
                          (unsigned long)perfRx.ooo);
-        udp.beginPacket(remoteIp, remotePort); udp.write((const uint8_t*)rep, n); udp.endPacket();
+        udp.beginPacket(remoteIp, remotePort); udp.write(reinterpret_cast<const uint8_t*>(rep), n); udp.endPacket();
         perfRx.active = false;
         return true;
     }
@@ -498,7 +498,7 @@ bool handleEchoPacket() {                         // returns true if a packet wa
                          (unsigned long)millis(), p.volts, p.milliamps, p.milliwatts,
                          (unsigned long)echoedPackets);
         udp.beginPacket(remoteIp, remotePort);
-        udp.write((const uint8_t*)reply, n);
+        udp.write(reinterpret_cast<const uint8_t*>(reply), n);
         udp.endPacket();
         return true;
     }
@@ -514,7 +514,7 @@ bool handleEchoPacket() {                         // returns true if a packet wa
                          pirActive ? digitalRead(KPinPir) : 0, lastWindow.pirAny ? 1 : 0, lastWindow.pirEdges,
                          p.volts, p.milliamps, p.milliwatts);
         udp.beginPacket(remoteIp, remotePort);
-        udp.write((const uint8_t*)reply, n);
+        udp.write(reinterpret_cast<const uint8_t*>(reply), n);
         udp.endPacket();
         return true;
     }
@@ -568,7 +568,7 @@ EchoStatus requestStatus() {
     for (int attempt = 0; attempt < 3 && !s.ok; attempt++) {
         drainUdp();
         udp.beginPacket(echoIp, KEchoPort);
-        udp.write((const uint8_t*)"STATUS?", 7);
+        udp.write(reinterpret_cast<const uint8_t*>("STATUS?"), 7);
         udp.endPacket();
         int64_t start = esp_timer_get_time();
         while (esp_timer_get_time() - start < KTimeoutUs) {
@@ -577,7 +577,7 @@ EchoStatus requestStatus() {
             if (n < 0) n = 0;
             rxBuffer[n] = 0;
             unsigned long up = 0;
-            if (sscanf((char*)rxBuffer, "STATUS uptime_ms=%lu v=%f i_ma=%f p_mw=%f",
+            if (sscanf(reinterpret_cast<const char*>(rxBuffer), "STATUS uptime_ms=%lu v=%f i_ma=%f p_mw=%f",
                        &up, &s.power.volts, &s.power.milliamps, &s.power.milliwatts) == 4) {
                 s.uptimeMs = up;
                 s.ok = true;
@@ -779,7 +779,7 @@ Meas queryMeas(IPAddress ip) {
     Meas m;
     drainUdp();
     udp.beginPacket(ip, KEchoPort);
-    udp.write((const uint8_t*)"MEAS?", 5);
+    udp.write(reinterpret_cast<const uint8_t*>("MEAS?"), 5);
     udp.endPacket();
     int64_t start = esp_timer_get_time();
     while (esp_timer_get_time() - start < KMeasTimeoutUs) {
@@ -788,7 +788,7 @@ Meas queryMeas(IPAddress ip) {
         if (n < 0) n = 0;
         rxBuffer[n] = 0;
         int bN = 0; float v = 0, i = 0;
-        if (sscanf((char*)rxBuffer,
+        if (sscanf(reinterpret_cast<const char*>(rxBuffer),
                    "MEAS rssi=%d sd=%f n=%d pir=%d pir_any=%d pir_edges=%d v=%f i_ma=%f p_mw=%f",
                    &m.rssi, &m.sd, &bN, &m.pir, &m.pirAny, &m.edges, &v, &i, &m.p) == 9) {
             m.ok = bN > 0;
@@ -1119,7 +1119,7 @@ void runPerf(IPAddress target, uint16_t port, const char* label, uint16_t size, 
     Serial.printf("WPERF_START target=%s ip=%s size=%u count=%lu\n",
                   label, target.toString().c_str(), size, (unsigned long)count);
 
-    udp.beginPacket(target, port); udp.write((const uint8_t*)"WSTART", 6); udp.endPacket();
+    udp.beginPacket(target, port); udp.write(reinterpret_cast<const uint8_t*>("WSTART"), 6); udp.endPacket();
     for (int64_t d = esp_timer_get_time() + 300000; esp_timer_get_time() < d; )   // await WOK (best effort)
         if (udp.parsePacket() > 0) { udp.clear(); break; }
 
@@ -1138,7 +1138,7 @@ void runPerf(IPAddress target, uint16_t port, const char* label, uint16_t size, 
 
     char rep[200]; int rn = 0;
     for (int attempt = 0; attempt < 6 && rn == 0; attempt++) {      // WEND / WREPORT can be lost
-        udp.beginPacket(target, port); udp.write((const uint8_t*)"WEND", 4); udp.endPacket();
+        udp.beginPacket(target, port); udp.write(reinterpret_cast<const uint8_t*>("WEND"), 4); udp.endPacket();
         for (int64_t d = esp_timer_get_time() + 400000; esp_timer_get_time() < d; ) {
             if (udp.parsePacket() <= 0) continue;
             int l = udp.read((uint8_t*)rep, sizeof(rep) - 1); if (l < 0) l = 0; rep[l] = 0;
@@ -1156,7 +1156,7 @@ void runPerf(IPAddress target, uint16_t port, const char* label, uint16_t size, 
     double rxMbps = durUs ? (double)rxBytes * 8.0 / durUs : 0;
     unsigned long expected = maxSeq + 1;                          // seq starts at 0
     long lost = (long)expected - (long)rxPkts; if (lost < 0) lost = 0;
-    double lossPct = expected ? 100.0 * lost / expected : 0;
+    double lossPct = 100.0 * lost / expected;   // expected is maxSeq+1, always >= 1
     Serial.printf("WPERF target=%s size=%u sent=%lu tx_us=%lu tx_mbps=%.2f "
                   "rx_pkts=%lu lost=%ld loss_pct=%.2f jitter_ms=%.3f ooo=%lu rx_mbps=%.2f\n",
                   label, size, (unsigned long)count, (unsigned long)txUs, txMbps,
