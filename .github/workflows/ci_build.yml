@@ -9,7 +9,7 @@ on:
     branches: [ main ]   # also build main after merge (catches a bad merge)
 
 jobs:
-  pio:
+  pio-build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
