@@ -1,5 +1,5 @@
 # .github/workflows/ci_build.yml
-# Compile-check the firmware on every PR into main. Gate merges on this passing.
+# Compile + static analysis + unit tests on every PR into main. Gate merges on this.
 name: build
 
 on:
@@ -9,7 +9,7 @@ on:
     branches: [ main ]   # also build main after merge (catches a bad merge)
 
 jobs:
-  pio-build:
+  pio:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -26,12 +26,32 @@ jobs:
             ~/.cache/pip
           key: pio-${{ runner.os }}-${{ hashFiles('platformio.ini') }}
 
-      - name: Install PlatformIO
-        run: pip install --upgrade platformio
+      - name: Install PlatformIO + pytest
+        run: pip install --upgrade platformio pytest pyserial
 
       - name: Build (all envs / src_filter variants)
         run: pio run
 
-      # Optional static analysis - uncomment to also gate on it:
-      # - name: Static analysis
-      #   run: pio check --skip-packages --fail-on-defect=high
+      - name: Static analysis (cppcheck)
+        # Uses check_tool / check_flags from platformio.ini.
+        # Fails only on HIGH defects; style notes are printed, not blocking.
+        run: pio check --skip-packages --fail-on-defect=high
+
+      - name: Unit tests (hardware-free)
+        # tests/unit-tests must run with no board and no network.
+        # Smoke tests are NOT run here - they need hardware (self-hosted runner).
+        run: pytest tests/unit-tests
+
+  # --- Hardware-in-the-loop: parked until a self-hosted runner exists. ---
+  # Enable by removing `if: false` once the bench machine (headless Ubuntu +
+  # ESP32 on /dev/esp-nodeC) is registered with the label `esp32`.
+  # hil:
+  #   if: false
+  #   runs-on: [self-hosted, linux, esp32]
+  #   steps:
+  #     - uses: actions/checkout@v4
+  #     - run: |
+  #         pip install pytest pyserial
+  #         pytest tests/smoke-tests
+  #       env:
+  #         ESP_PORT: /dev/esp-nodeC

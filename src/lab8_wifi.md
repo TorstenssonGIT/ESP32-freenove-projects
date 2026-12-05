@@ -483,6 +483,21 @@ ESP number, but the ESP itself tops out near ~11 Mbit/s — about ¼ of the link
 **node, not the Wi-Fi, is the bottleneck.** Full detail, protocol and sweeps:
 [lab8_wifi_performance.md](lab8_wifi_performance.md).
 
+### Testing
+
+The web status page is covered by end-to-end smoke tests against a live board
+(controller A, which aggregates all three nodes):
+
+- `tests/smoke-tests/test_web_status_e2e.py` (Playwright) — page loads, version,
+  status cards, sections, and uptime-increases (proves the page is live).
+- `tests/smoke-tests/test_web_https_e2e.py` (Playwright) — HTTP baseline; HTTPS
+  checks behind `ESP_HTTPS=1` (ready for the TLS endpoint).
+- `tests/smoke-tests/test_web_status_selenium.py` (Selenium) — same checks, as a
+  base for real mobile-browser testing (Android via adb).
+
+Run: `ESP_HOST=lab8-esp32.local pytest tests/smoke-tests`.
+Full strategy and the HIL plan: see `lab8_testing.md`.
+
 ## Photos
 
 ![Board A set-up: ESP32-S3, LCD, Modulino Thermo and DHT11](lab8_photo_of_board_set-up.jpg)
