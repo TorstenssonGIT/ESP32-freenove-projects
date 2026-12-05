@@ -703,7 +703,7 @@ limit. This PR measures the ESP and the link directly to prove it.
   echo-node protocol `WSTART / WD / WEND / WREPORT`, RFC 3550 jitter,
   out-of-order and loss from sequence numbers, 32-packet echo drain. `w` resumes
   the movement monitor and shows the pause as the usual shaded gap.
-- **`src/udp_perf.py`** — PC side (pure Python 3 stdlib): `--recv` (ESP→PC) and
+- **`tools/udp_perf.py`** — PC side (pure Python 3 stdlib): `--recv` (ESP→PC) and
   `--send --target` (PC→echo).
 - **`src/README_wtest.md`** — short run guide (points to §5.1 for detail).
 - **`src/lab8_wifi_performance.md/.pdf`** — §4.2 TCP + UDP sweep, §4.3 ESP
@@ -843,6 +843,13 @@ real findings it surfaced.
 
 ## Follow-up
 - Enable branch protection on `main`: require the `build` check before merge.
+
+### Docs
+- `docs/lab8_testing.md` — KK3 test strategy: pyramid, what-runs-where, CI gate,
+  system-vs-per-node coverage, test frameworks (Playwright/Selenium/API), and the
+  HIL plan (HIL-server on a ThinkCentre + Jenkins, node C as first DUT, Raspberry Pi
+  and others later).
+- `lab8_wifi.md` — pointer to `docs/lab8_testing.md` after the movement-monitor section.
 
 
 ## Note: AI support

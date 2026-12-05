@@ -7,3 +7,6 @@ include/wifi_credentials.h
 logs/
 build/
 docs/*.pptx
+__pycache__/
+*.pyc
+.pytest_cache/
