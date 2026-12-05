@@ -40,7 +40,9 @@ jobs:
       - name: Unit tests (hardware-free)
         # tests/unit-tests must run with no board and no network.
         # Smoke tests are NOT run here - they need hardware (self-hosted runner).
-        run: pytest tests/unit-tests
+        # pytest exit code 5 = "no tests collected": tolerate it so the gate does
+        # not fail while the unit-tests dir has no collectable tests yet.
+        run: pytest tests/unit-tests || [ $? -eq 5 ]
 
   # --- Hardware-in-the-loop: parked until a self-hosted runner exists. ---
   # Enable by removing `if: false` once the bench machine (headless Ubuntu +

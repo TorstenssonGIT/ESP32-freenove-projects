@@ -844,41 +844,12 @@ real findings it surfaced.
 ## Follow-up
 - Enable branch protection on `main`: require the `build` check before merge.
 
-# PR: test suite structure (unit vs smoke) + per-dir rules
-
-**Branch:** `lab8/test-reorg` → `main`
-**Date:** 2026-12-05 · **Type:** test infra / docs
-
-## What
-Organize the test tree so each suite has a clear home and documented rules,
-and wire the native/HIL split into PlatformIO.
-
-## Changes
-- `tests/unit-tests/` — hardware-free Python tests (pytest). Run in cloud CI.
-- `tests/smoke-tests/` — on-target (HIL) Python tests needing a live board.
-  Local / self-hosted runner only.
-- Moved the existing suites into the right folder (`*_smoke_test.py` → smoke-tests,
-  pure-logic → unit-tests).
-- `test/` — reserved for C++ Unity tests (`pio test`), kept separate from the
-  Python `tests/` on purpose.
-- `README.md` in `tests/`, `tests/unit-tests/`, `tests/smoke-tests/`, `test/` —
-  rules per directory (classification, secrets policy, where each runs).
-- `platformio.ini` — `env:native` (`test_filter = test_native_*`) and
-  `test_filter = test_hil_*` on the board env, so Unity suites build on the right target.
-
-## Rationale
-Separate by **dependency, not topic**: anything that opens a serial port or hits the
-board's IP is a smoke/HIL test and cannot gate cloud CI; pure logic runs in CI and
-backs the merge gate.
-
-## Testing
-- [x] `pytest tests/unit-tests` — passes with no hardware
-- [x] `pytest tests/smoke-tests` — passes with a board attached (ESP_PORT set)
-- [x] `pio run` / `pio check` — unchanged, still green
-
-## Follow-up
-- Add a `pytest tests/unit-tests` step to the CI workflow (cloud gate).
-- First `test/test_native_*` Unity suite for the INA226 math.
+### Docs
+- `docs/lab8_testing.md` — KK3 test strategy: pyramid, what-runs-where, CI gate,
+  system-vs-per-node coverage, test frameworks (Playwright/Selenium/API), and the
+  HIL plan (HIL-server on a ThinkCentre + Jenkins, node C as first DUT, Raspberry Pi
+  and others later).
+- `lab8_wifi.md` — pointer to `docs/lab8_testing.md` after the movement-monitor section.
 
 
 ## Note: AI support
