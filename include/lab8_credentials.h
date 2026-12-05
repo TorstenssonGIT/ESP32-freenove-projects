@@ -135,6 +135,8 @@ inline void putSecret(Preferences& prefs, const char* keyName, const String& val
     uint8_t buffer[KMaxSecretLength];
     const size_t length = value.length() < KMaxSecretLength ? value.length()
                                                             : KMaxSecretLength;
+
+    // cppcheck-suppress knownConditionTrueFalse
     for (size_t index = 0; index < length; ++index) {
         buffer[index] = static_cast<uint8_t>(value[index]);
     }

@@ -744,6 +744,54 @@ not the Wi-Fi, is the bottleneck.
 - `A → PC` gave tx only — WSL2 NAT blocked the return report; run the PC receiver
   under native Windows Python (or use the `PC → echo` direction) for full rx stats.
 
+  ## PR: 8.7.1 / 8.7.2 — INA226 power demo on node C + version in the log
+
+**Branch:** `lab8/ina226-power-8.7.2` → `main`
+**Date:** 2026-11-30 · **Firmware:** v8.7.2 · **Status:** hardware-verified
+
+### What
+Runs the INA226 power measurement on **node C** and makes the running version
+visible in the live log. Two firmware bumps plus a standalone demo sketch.
+
+### Changes
+- **Firmware v8.7.1** (`lab8_bandwidth.cpp`):
+  - **PIR off on node C** (`pirActive = isEchoServer && !isBoardC`); PIR stays on
+    node B only (it false-triggers on the bench). All three PIR reads gated.
+  - **`c_p_mw`** added to the MOVE line, so controller A shows node C's power too
+    (A already queried it via `MEAS?`).
+- **Firmware v8.7.2** (`lab8_bandwidth.cpp`):
+  - **`fw=<ver>`** printed in every periodic **POWER** and **MOVE** line, from one
+    `KFwVer` constant — the running build is visible without resetting the board.
+- **Standalone demo** (`lab8_ina226_demo.cpp`, for the code walkthrough):
+  - **I2C on GPIO 1/2**, and the INA226 address is now **auto-scanned 0x40–0x4F**
+    (these boards come up at **0x44**, not 0x40 — that was the "NOT FOUND" cause).
+  - Config register `0x4527` documented inline (RST/AVG/VBUSCT/VSHCT/MODE).
+- **Docs**: `lab8_ina226_demo.md` (+ wiring SVG, slide deck) updated to node C,
+  address auto/0x44, real photos, and a Testing section.
+
+### Hardware test (2026-11-30)
+| Check | Result |
+|---|---|
+| INA226 detected | auto-scan → **0x44** |
+| Standalone demo on A (Wi-Fi off) | 5.229 V, 102.7 mA, **537 mW** (~0.54 W), steady |
+| v8.7.1 on C (Wi-Fi on, echo) | v=5.21, i=124 mA, **648 mW** (~0.65 W), `pir=0` |
+| `c_p_mw` on A's MOVE line | shows C's power live |
+| PIR | node B only (`pir` toggles on B, `pir=0` on C) |
+
+**Finding:** Wi-Fi dominates the budget — always-on radio (`WiFi.setSleep(false)`,
+NFR-RT-2) costs ~**116 mW** (648 vs 537). A conscious RT-vs-energy trade-off, not
+waste. Measured ~0.65 W matches the earlier ~0.67 W estimate.
+
+### Testing
+- [x] g++ syntax check (exit 0) — firmware and demo
+- [x] Hardware test on nodes A, B, C (2026-11-30) — table above
+
+### Notes
+- Node C role = jumpers GPIO 42 + 41 to GND (2 jumpers).
+- INA226 inline in the USB-A→USB-C 5 V line (pass-through), I2C on GPIO 1/2, shared bus.
+- The `.pptx` deck is a deliverable, not committed to `src/`.
+
+
 # PR: lab8/kk3-energy
 
 **Branch:** `lab8/KK3-energy`
@@ -770,6 +818,31 @@ RT design: add 8.1 (blocking r-test, NTP timestamps) and 8.2 (off-core
 web server cost/benefit; same-link sensing). Add lab8_kk3_checklist
 coverage index.harts on board A (/api/bw, 20-run buffer), NTP-timestamped runs, shaded r-gap on the movement charts, monitor auto-resume after r, no-store cache headers, echo RSSI on terminal. Verified on hardware at v8.6.4.
 
+# ci: build + cppcheck gate on PR, with cleanup
+
+## What
+Add a CI gate (compile + static analysis) on every PR into main, and fix the
+real findings it surfaced.
+
+## Changes
+- `.github/workflows/ci_build.yml` — GitHub Actions: `pio run` + `pio check`
+  (`--fail-on-defect=high`) on PR and on push to main.
+- `platformio.ini` — cppcheck config + suppressions (false positives / library /
+  stylistic only; real findings kept).
+- `src/lab8_bandwidth.cpp` — 11 C-style pointer casts → `reinterpret_cast`;
+  removed a dead divide-by-zero guard (`expected` is maxSeq+1, always ≥ 1).
+- `include/lab8_credentials.h` — one inline cppcheck-suppress (false positive:
+  `String::length()` opaque to cppcheck).
+- `docs/lab8_static_analysis.md` — method, findings, fix-vs-suppress rule, lessons.
+- `docs/lab8_jtag_debugging.md` — built-in USB-JTAG debugging guide.
+
+## Testing
+- [x] `pio check --fail-on-defect=high` - PASSED, 0 HIGH/MEDIUM, 0 own-code findings
+- [X] `pio check --fail-on-defect=high` - & "$env:USERPROFILE\.platformio\penv\Scripts\python.exe" -m platformio check --skip-packages --fail-on-defect=high
+- [x] `pio run` — builds clean
+
+## Follow-up
+- Enable branch protection on `main`: require the `build` check before merge.
 
 
 ## Note: AI support
