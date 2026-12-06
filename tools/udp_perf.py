@@ -32,6 +32,39 @@ def s32(x):                       # interpret low 32 bits as signed
     x &= 0xFFFFFFFF
     return x - 0x100000000 if x >= 0x80000000 else x
 
+# --- pure helpers (no I/O) - unit-tested in tests/unit-tests/test_udp_perf.py ---
+
+def mbps(num_bytes, dur_us):
+    """Throughput in Mbit/s for num_bytes transferred over dur_us microseconds."""
+    return num_bytes * 8.0 / dur_us if dur_us else 0.0
+
+def loss_stats(maxseq, rx_pkts):
+    """From the highest sequence seen and the packets received, return
+    (expected, lost, loss_pct). Sequence numbers start at 0, so expected =
+    maxseq + 1 (when any packet arrived)."""
+    expected = max(maxseq, 0) + 1 if rx_pkts else 0
+    lost = max(expected - rx_pkts, 0)
+    pct = 100.0 * lost / expected if expected else 0.0
+    return expected, lost, pct
+
+def parse_wreport(line):
+    """Parse a 'WREPORT k=v k=v ...' line into a dict of typed fields.
+    Raises ValueError if it is not a WREPORT line."""
+    toks = line.split()
+    if not toks or toks[0] != "WREPORT":
+        raise ValueError("not a WREPORT line")
+    f = dict(tok.split("=", 1) for tok in toks[1:])
+    return {
+        "rx_pkts":   int(f["rx_pkts"]),
+        "rx_bytes":  int(f["rx_bytes"]),
+        "dur_us":    int(f["dur_us"]),
+        "maxseq":    int(f["maxseq"]),
+        "jitter_us": float(f["jitter_us"]),
+        "ooo":       int(f["ooo"]),
+    }
+
+# --------------------------------------------------------------------------------
+
 def receiver(port):
     sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
     sock.bind(("", port))
@@ -70,12 +103,10 @@ def receiver(port):
             st["prev_transit"] = transit
 
 def _summary(label, st, dur_us):
-    expected = max(st["maxseq"], 0) + 1 if st["pkts"] else 0
-    lost = max(expected - st["pkts"], 0)
-    loss = 100.0 * lost / expected if expected else 0.0
-    mbps = st["bytes"] * 8.0 / dur_us if dur_us else 0.0
+    expected, lost, loss = loss_stats(st["maxseq"], st["pkts"])
+    m = mbps(st["bytes"], dur_us)
     print(f"[{label}] rx_pkts={st['pkts']} bytes={st['bytes']} dur={dur_us/1e6:.3f}s "
-          f"throughput={mbps:.2f} Mbit/s loss={lost}/{expected} ({loss:.2f}%) "
+          f"throughput={m:.2f} Mbit/s loss={lost}/{expected} ({loss:.2f}%) "
           f"jitter={st['jitter']/1000:.3f} ms ooo={st['ooo']}")
 
 def sender(target, port, size, count):
@@ -110,15 +141,11 @@ def sender(target, port, size, count):
     if not rep:
         print("  no WREPORT from target (node may not support the w protocol)")
         return
-    f = dict(tok.split("=") for tok in rep.split()[1:])
-    rx_pkts = int(f["rx_pkts"]); rx_bytes = int(f["rx_bytes"])
-    dur = int(f["dur_us"]); maxseq = int(f["maxseq"]); jit = float(f["jitter_us"]); ooo = int(f["ooo"])
-    expected = maxseq + 1
-    lost = max(expected - rx_pkts, 0)
-    loss = 100.0 * lost / expected if expected else 0.0
-    rx_mbps = rx_bytes * 8.0 / dur if dur else 0.0
-    print(f"[PC->{target} RX] rx_pkts={rx_pkts} throughput={rx_mbps:.2f} Mbit/s "
-          f"loss={lost}/{expected} ({loss:.2f}%) jitter={jit/1000:.3f} ms ooo={ooo}")
+    r = parse_wreport(rep)
+    expected, lost, loss = loss_stats(r["maxseq"], r["rx_pkts"])
+    rx_mbps = mbps(r["rx_bytes"], r["dur_us"])
+    print(f"[PC->{target} RX] rx_pkts={r['rx_pkts']} throughput={rx_mbps:.2f} Mbit/s "
+          f"loss={lost}/{expected} ({loss:.2f}%) jitter={r['jitter_us']/1000:.3f} ms ooo={r['ooo']}")
 
 def main():
     ap = argparse.ArgumentParser(description="Lab 8 windowed UDP perf test (PC side)")
