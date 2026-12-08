@@ -851,37 +851,53 @@ real findings it surfaced.
   and others later).
 - `lab8_wifi.md` — pointer to `docs/lab8_testing.md` after the movement-monitor section.
 
-# Radar phase 1: direction to the router through a wall
+## 8.8 Radar phase 1: direction to the router through a wall (v8.8.0)
 
-**Branch:** `feat/lab8-radar-phase1`
+**Branch:** `feat/lab8-8.8-radar-phase1` (PR #30)
 
 ### Summary
 Adds the radar phase 1 firmware and analysis tool, the measured result and the
-KK3 report. Direction: 148.4° ± 2.7°, estimated bearing about 145°.
+KK3 report. Direction: 150° ± 15° (9 turns), estimated bearing about 145°.
 
-### Docs
+### Changes
 - `src/lab8_radar_phase1.cpp`: reflector sweep, RSSI per angle
 - `tools/radar_analyze.py`: Gaussian fit, FWHM, front-to-back, `--csv`
 - `src/lab8_radar_reflector.md` (+ PDF): results in section 9.1
 - `src/lab8_kk3_design_report.md` (+ PDF): new
-- `src/lab8_kk3_checklist.md`: updated
-- `src/lab8_wifi_pr.md`: this section
-- `.gitignore`: credentials copies, and the future HTTPS certificate
-- `src/lab8_phase1_*.jpg`: five photos of the radar build
-
-### Testing
-- [x] Hardware: 5 turns, router about 3 m away through a wall
-- [X] `git status`: no credentials
-- [X] Anaylsis done report updated
-- [x] `pio run`: `lab8_radar_phase1.cpp` and `lab8_bandwidth.cpp` both build
-- [X] `pio-build` green (CI builds `lab8_bandwidth.cpp`, the active program)
-
-## KK3 report. Direction: 150° ± 15° (9 turns), estimated bearing about 145°.
-
 - `docs/lab8_test_protocol.md`: new, test protocol with results
 - `src/lab8_phase1_*`: photos, video, chart and the two sweep logs
+- `src/lab8_kk3_checklist.md`: updated
+- `.gitignore`: credentials copies, and the future HTTPS certificate
 
+### Testing
 - [x] Hardware: 9 turns, router about 3 m away through a wall
+- [x] `pio run`: `lab8_radar_phase1.cpp` and `lab8_bandwidth.cpp` both build
+- [x] `git status`: no credentials
+- [x] `pio-build` green
+
+## 8.9 Energy timing and final KK3 documents (v8.9.1)
+
+**Branch:** `feat/lab8-8.9-energy-timing`
+
+### Summary
+Measures how long a battery node is awake, and shows an improvement: remembering the
+IP address cuts the Wi-Fi connection from 2.15 s to 0.63 s and the average current
+by 47 %. Completes the KK3 documents.
+
+### Changes
+- `src/lab8_energy_timing.cpp`: new, deep-sleep timing in three modes
+- `src/lab8_energy_timing_run*.log`: the two measurement logs
+- `src/lab8_kk3_energy.md` (+ PDF): measured times (4.1); lifetime, OTA, e-waste, EU rules (9)
+- `src/lab8_kk3_design_report.md`, `src/lab8_radar_reflector.md` (+ PDF): updated
+- `docs/lab8_test_protocol.md`: H-7 and H-8
+- `src/lab8_wifi_requirements.md` (+ PDF), `src/lab8_wifi.md`: radar status, INA226 moved to board C, MAC addresses removed
+- `src/lab8_wifi_performance.md` (+ PDF), `src/lab8_ina226_demo.md`, `src/lab8_kk3_checklist.md`: corrections
+- `lazy.txt`: merge conflict markers removed
+
+### Testing
+- [x] Hardware: normal and fast mode on boards B and C, static mode on board B
+- [x] `git status`: no credentials
+- [ ] `pio-build` green
 
 ## Note: AI support
 

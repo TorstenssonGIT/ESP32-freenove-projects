@@ -32,7 +32,8 @@ described in the KK2 report.
 | Can the Wi-Fi links detect a moving person? | Yes, with an empty-room calibration; no false alarm in about 140 s of quiet room | 4 |
 | What limits the throughput? | The ESP32 (about 11 Mbit/s), not the Wi-Fi link (about 48 Mbit/s) | 5 |
 | What uses the energy? | The radio, which is always on to keep the response time short | 6 |
-| Does the program fit the chip? | Yes: 18.7 % of RAM and 34.2 % of flash | 7 |
+| Can a battery node be improved? | Yes: remembering the IP address cut the average current by 47 % | 6 |
+| Does the program fit the chip? | Yes: 18.7 % of RAM and 34.4 % of flash | 7 |
 
 # 2. The system
 
@@ -42,11 +43,12 @@ radio source that the system listens to.
 | Board | Role |
 |---|---|
 | A, `lab8-esp32` | Controller: movement monitor, web page, LCD, throughput tests; carries the reflector motor and index sensor |
-| B, `lab8-echo` | Echo node with PIR and power measurement |
+| B, `lab8-echo` | Echo node with PIR |
 | C, `lab8-echo2` | Echo node with power measurement |
 
 All three run the same firmware, `lab8_bandwidth.cpp`, and jumpers select the
-role. The radar sweep has its own firmware, `lab8_radar_phase1.cpp`.
+role. The radar sweep (`lab8_radar_phase1.cpp`) and the energy timing
+(`lab8_energy_timing.cpp`) have their own firmware.
 
 ![The three boards with the LCD and the power measurement on board C](lab8_ina226_photo_of_all_rigs.jpg)
 
@@ -118,13 +120,26 @@ to about ± 20 %.
 |---|---|---|
 | Radio always on (today) | 110 mA | About 3 days |
 | Modem-sleep between beacons | About 40 mA | About 8 days |
-| Deep-sleep, awake 1 s every 60 s | About 1.8 mA | About 170 days (calculated) |
+| Deep-sleep, waking every 60 s, normal connection | 5.9 mA | 52 days (calculated) |
+| **The same, with the IP address remembered** | **3.1 mA** | **99 days (calculated)** |
 
-- **The radio dominates:** 95 mA listening and 286 mA sending. The INA226 showed
-  about 0.54 W on board A with Wi-Fi off and 0.65 W on board C with Wi-Fi on.
+| Theory against measurement | Datasheet | Measured |
+|---|---|---|
+| Awake: radio listening + CPU | 95 + 14.7 = 109.7 mA | 101 mA (−8 %) and 124 mA (+13 %) |
+| Sending | 286 mA | Not measured, bursts too short |
+| Deep sleep | 7 µA | Not measured |
+| Time awake per cycle | 1 s (assumed, not from a datasheet) | 3.2 s, then 1.7 s |
+
+**Measured, then improved.** The first budget assumed that the node is awake for 1 s per
+minute. Measurement showed 3.2 s, of which 2.1 s was the Wi-Fi connection. Remembering the
+channel did not help. Remembering the IP address as well cut the connection to 0.6 s and
+the awake time to 1.7 s.
+
+
+- **The radio dominates:** 95 mA listening and 286 mA sending, according to the datasheet.
 - **Always-on is a choice.** The monitor must react within a second, so it cannot
   sleep and needs mains power for long use.
-- **The 170 days are theoretical.** Many power banks switch off when the load is
+- **The 99 days are theoretical.** Many power banks switch off when the load is
   below about 50–75 mA.
 - **The reflector motor** draws up to 164 mA, but only during a sweep.
 - **Computing on the node saves energy.** Boards B and C send one summary per
@@ -137,7 +152,7 @@ Details: `lab8_kk3_energy.md`, sections 1–7.
 | Resource (main firmware) | Used | Available | Share |
 |---|---|---|---|
 | RAM | 61.4 kB | 320 kB | 18.7 % |
-| Flash | 1.14 MB | 3.34 MB | 34.2 % |
+| Flash | 1.15 MB | 3.34 MB | 34.4 % |
 
 The application runs in one task on core 1, and the Wi-Fi stack runs on core 0.
 A bandwidth test therefore pauses the monitor and the web page for about 5–7 s,
@@ -158,13 +173,14 @@ Details: `lab8_kk3_energy.md`, section 8; `lab8_wifi_rt_design.md`, section 8.
 
 The test protocol compares each outcome with an expected result:
 
-| PASS | FAIL | Measured, no limit set | Not run |
-|---|---|---|---|
-| 20 | 2 | 3 | 4 |
+| PASS | FAIL | Measured, no limit set | Not run | Total |
+|---|---|---|---|---|
+| 21 | 3 | 3 | 4 | **31** |
 
-One failed test showed that a person close to a board affects its signal more than
-a person crossing the link, so boards must stand where nobody sits. In the other,
-the radar did not find its index sensor at start.
+The three failed tests each taught something. A person close to a board affects its
+signal more than a person crossing the link, so boards must stand where nobody sits. The
+radar did not find its index sensor at start. And the battery node was awake three times
+longer than assumed, which led to the improvement in section 6.
 
 At start, each board reports its version, role, power monitor and Wi-Fi status on
 Serial, so wiring faults show before a test begins. For deeper faults, the
@@ -194,6 +210,9 @@ Details: `lab8_wifi_security_analysis.md`.
 | Environmental | Reusable development boards; a reflector of paper and foil; a clear path to lower energy use |
 | Social and ethical | Movement sensing without cameras, identities or cloud storage |
 | Economic | Cheap standard parts and low running cost |
+| Lifetime and updates | Parts can be replaced one at a time; updated over USB, with room in flash for over-the-air updates |
+| E-waste | Boards reused in the next project; electronics and batteries recycled |
+| EU rules, if it were sold | The largest gap is secure updates, which the Cyber Resilience Act requires |
 
 The project touches the Agenda 2030 goals 7 (energy), 9 (innovation) and 12
 (responsible consumption).
@@ -211,6 +230,8 @@ Details: `lab8_kk3_energy.md`, section 9.
    only a small part of it.
 5. **Response time and battery life pull in opposite directions.** The always-on
    radio gives a one-second response and about three days on a power bank.
+6. **Measure before optimising.** The first improvement of the battery node saved
+   nothing; the second, based on the measured times, nearly doubled the runtime.
 
 # 12. Future work
 

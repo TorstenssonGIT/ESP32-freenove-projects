@@ -26,12 +26,9 @@ echo "lazy.txt" >> .gitignore
 git rm --cached lazy.txt
 git status
 git add .gitignore
-git commit -m "Stop tracking lazy.txt (local notes file)"
-<<<<<<< Updated upstream
-git push -u origin lab8/untrack-lazy-txt
-=======
-git push -u origin lab8/untrack-lazy-txt
 
+# git commit -m "Stop tracking lazy.txt (local notes file)"
+# git push -u origin lab8/untrack-lazy-txt
 
 copy build\lab8_demo.bin     .pio\build\esp32-s3-devkitc-1\firmware.bin 
 & "$env:USERPROFILE\.platformio\penv\Scripts\python.exe" -m platformio run -t nobuild -t upload -t monitor --upload-port COM3 --monitor-port COM3
@@ -52,5 +49,3 @@ copy build\lab8_demo.bin     .pio\build\esp32-s3-devkitc-1\firmware.bin
 copy build\lab8_v8.7.2.bin   .pio\build\esp32-s3-devkitc-1\firmware.bin 
 & "$env:USERPROFILE\.platformio\penv\Scripts\python.exe" -m platformio run -t nobuild -t upload -t monitor --upload-port COM5 --monitor-port COM5
 & "$env:USERPROFILE\.platformio\penv\Scripts\python.exe" -m platformio device monitor --port COM5 --baud 115200
-
->>>>>>> Stashed changes

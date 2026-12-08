@@ -1,7 +1,7 @@
 ---
 title: "Lab 8 - INA226 power demo (Board C)"
 author: "Johan Torstensson"
-date: "2026-11-26"
+date: "2026-12-08 (first version 2026-11-26)"
 ---
 
 # 1. What it does
@@ -138,14 +138,16 @@ Verified on the real boards (node A and node C both carry an INA226).
   p_mw=648 pir=0` (~0.65 W), PIR off on C (`pir=0`), `c_p_mw` shows on A's MOVE line.
 - [x] **PIR** — only node B samples it (`pir` toggles on B, `pir=0` on C).
 
-**Measured finding — Wi-Fi dominates the budget.** Same board, two firmwares:
+**Measured finding — Wi-Fi dominates the budget.** Two boards of the same type, with different
+firmware:
 
 | Firmware on node | Wi-Fi | Power |
 |---|---|---|
 | standalone demo (A) | off | ~537 mW |
 | v8.7.1 (C) | on (associated) | ~648 mW |
 
-The ~**116 mW** difference is the always-on radio. Wi-Fi is kept awake by
+The difference of about **110 mW** is mainly the always-on radio. The boards also
+carry different sensors, so it is an estimate. Wi-Fi is kept awake by
 `WiFi.setSleep(false)` for real-time responsiveness (NFR-RT-2), so it is a conscious
 RT-vs-energy trade-off — not waste. Modem-sleep would cut idle power but add
 latency/jitter. Measured ~0.65 W matches the earlier ~0.67 W estimate.

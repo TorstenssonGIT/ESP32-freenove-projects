@@ -1,7 +1,7 @@
 ---
 title: "Lab 8 – Wi-Fi on the ESP32-S3: Requirements specification"
 author: "Johan Torstensson"
-date: "2026-11-21"
+date: "2026-12-08 (first version 2026-11-21)"
 ---
 
 # 1. Purpose and scope
@@ -27,8 +27,8 @@ I = inspection (code, files or documentation).
 
 | Term | Meaning |
 |----|--------------|
-| Controller | Board A: Freenove ESP32-S3 (N8R8, 8 MB flash), MAC `E8:F6:0A:A8:05:98`, host name `lab8-esp32`, with LCD and LED. Runs the Lab 8 programs and the bandwidth test. |
-| Echo server | Board B: Freenove ESP32-S3 (N16R8, 16 MB flash), MAC `44:B1:76:A2:FC:2C`, host name `lab8-echo`. Bandwidth Test Echo Server. |
+| Controller | Board A: Freenove ESP32-S3 (N8R8, 8 MB flash), host name `lab8-esp32`, with LCD and LED. Runs the Lab 8 programs and the bandwidth test. |
+| Echo server | Board B: Freenove ESP32-S3 (N16R8, 16 MB flash), host name `lab8-echo`. Bandwidth Test Echo Server. |
 | Board C | Freenove ESP32-S3 (from the 2-pack), host name `lab8-echo2`; second radar slave (phase 2), planned. |
 | Router | ZTE MC888 5G internet router; 2.4 GHz network, WPA2, `192.168.32.0/24`. |
 | Printer | HP OfficeJet 8010, reached through its own Wi-Fi Direct network. |
@@ -41,7 +41,7 @@ I = inspection (code, files or documentation).
 |-----|------|---------|------------------------------|--|---|--------|
 | HW-1 | LCD 16×2 with PCF8574T, LED | Character display with I2C backpack; yellow status LED | The controller shall use the existing LCD 16x2 with PCF8574T on I2C (SDA GPIO 1, SCL GPIO 2, address 0x27) and the yellow LED on GPIO 13 via a series resistor. | M | I | Verified |
 | HW-2 | ESP32-S3 (board B) | Freenove ESP32-S3 WROOM N16R8 development board, Wi-Fi 2.4 GHz | The echo server shall run on USB power alone (power bank or cable) after its first setup. | M | M | Verified (runs on its own USB cable with INA226) |
-| HW-3 | INA226 | Current, voltage and power monitor board (I2C), 100 mΩ shunt | The controller (A) and the echo server (B) shall each have an INA226 power monitor (I2C, 100 mΩ shunt, VCC 3.3 V) in series with the 5 V wire of their USB cable (only VBUS cut through a window; GND, data wires and shield untouched), with VBS on IN−, on the bus at GPIO 1/2 (address 0x44). On A the bus is shared with the LCD (0x44 is taken by the Modulino on the sensor bus); B has no LCD and needs its own 10 kΩ pull-ups from GPIO 1/2 to 3V3. | S | M | Verified: A 5.27–5.29 V, 84–90 mA, ≈ 445–470 mW at rest; B 5.30 V, 41.6 mA, 221 mW at rest |
+| HW-3 | INA226 | Current, voltage and power monitor board (I2C), 100 mΩ shunt | The controller (A) and the echo server (B) shall each have an INA226 power monitor (I2C, 100 mΩ shunt, VCC 3.3 V) in series with the 5 V wire of their USB cable (only VBUS cut through a window; GND, data wires and shield untouched), with VBS on IN−, on the bus at GPIO 1/2 (address 0x44). On A the bus is shared with the LCD (0x44 is taken by the Modulino on the sensor bus); B has no LCD and needs its own 10 kΩ pull-ups from GPIO 1/2 to 3V3. | S | M | Verified: A 5.27–5.29 V, 84–90 mA, ≈ 445–470 mW at rest; B 5.30 V, 41.6 mA, 221 mW at rest. Since then the INA226 is on board C instead of B |
 | HW-4 | Modulino Thermo (HS3003) | Arduino temperature and humidity sensor board (I2C, Qwiic) | The 3.3 V sensors shall have their own I2C bus (`Wire1`: SDA GPIO 47, SCL GPIO 21, 100 kHz, 10 kΩ pull-ups to 3V3), separate from the 5 V LCD bus, chained over Qwiic cables with a total length under 1 m (10 + 10 + 40 cm). The Arduino Modulino Thermo (HS3003, 0x44) shall sit inside the box and log the box climate and antenna conditions. | S | M | Verified (Modulino) |
 | HW-8 | DHT11 | Temperature and humidity sensor module (one-wire) | The kit's DHT11 (DATA GPIO 14, 3.3 V, 10 kΩ pull-up on the module) shall sit above the box as the room reference, to verify that the SHT31-D has recovered after each steam condition: the offset SHT31-D − DHT11 after drying shall be within ±2 % RH of the offset before. | S | M | Verified (wiring, readings); check Planned |
 | HW-9 | SHT31-D | Temperature and humidity sensor board with built-in heater (I2C, Qwiic) | An SHT31-D with heater (address 0x45 by its address jumper, last in the Qwiic chain on a 40 cm cable) shall measure the humidity above the steam. | S | M | Verified (reading; heater not yet used) |
@@ -49,7 +49,7 @@ I = inspection (code, files or documentation).
 | HW-11 | HC-SR501 PIR | Passive infrared (PIR) motion sensor | Board B shall have an HC-SR501 PIR sensor (VCC 5 V, OUT GPIO 14, jumper on H, shortest hold time) as ground truth for movement; readings shall be ignored for 60 s after power-on. | C | M | Verified: OUT switches 1 on movement, 0 about 1 s after (Tx and Sx fully anticlockwise); reported to A in every `MEAS` answer |
 | HW-5 | ESP32-S3 (all boards) | Freenove ESP32-S3 WROOM development boards (A: N8R8, B: N16R8, C) | GPIO 19/20 (native USB), the boot pins (0, 3, 45, 46) and the pins used by flash and PSRAM shall not be used for wiring. | M | I | Verified |
 | HW-6 | USB power cable | USB cable that powers the measured board | During power measurement the measured cable shall be the board's only power source. | M | M | Planned |
-| HW-7 | 28BYJ-48 + ULN2003, reflector | 5 V stepper motor with Darlington driver board; foil-and-paper half-cylinder | The radar shall use a 28BYJ-48 stepper motor with ULN2003 driver (IN1–IN4 on GPIO 4–7, camera unplugged; 5 V from its own USB-C power cable, not through the INA226; shared GND) turning a cylindrical reflector (Ø 6.2 cm, foil on 180°, ≥ 6 cm high) around the antenna; see `lab8_radar_reflector.md`. | C | M | Motor Verified (4076 half steps, 12.2 s per turn; own supply: dip 0.03 V); reflector Planned |
+| HW-7 | 28BYJ-48 + ULN2003, reflector | 5 V stepper motor with Darlington driver board; foil-and-paper half-cylinder | The radar shall use a 28BYJ-48 stepper motor with ULN2003 driver (IN1–IN4 on GPIO 4–7, camera unplugged; 5 V from its own USB-C power cable, not through the INA226; shared GND) turning a cylindrical reflector (Ø 6.2 cm, foil on 180°, ≥ 6 cm high) around the antenna; see `lab8_radar_reflector.md`. | C | M | Verified: motor 4076 half steps, 12.2 s per turn, own supply (dip 0.03 V); reflector used 2026-12-07. Deviation: the camera was plugged in |
 
 # 4. Functional requirements
 
@@ -99,7 +99,7 @@ I = inspection (code, files or documentation).
 | FR-BW-1 | The echo server shall return every UDP packet received on port 5001 unchanged. | M | T | Verified (705 of 705 echoed, 0 changed) |
 | FR-BW-2 | The controller shall send 100 packets per size for the sizes 32, 64, 128, 256, 512, 1024 and 1460 bytes, one at a time. (1460 is the largest packet the Arduino UDP library receives; 1472 arrived cut to 1460.) | M | T | Verified |
 | FR-BW-3 | A packet not returned within 500 ms shall count as lost; returned packets shall be checked for sequence number and content. | M | T | Verified (lost and changed counted separately) |
-| FR-BW-4 | Per size, the controller shall report min, median, average and max round-trip time (µs), losses and throughput (2 × size / average RTT) on Serial (`BW_RESULT`), the LCD and the web page. | M | T | Partly verified (Serial and LCD; web page not yet) |
+| FR-BW-4 | Per size, the controller shall report min, median, average and max round-trip time (µs), losses and throughput (2 × size / average RTT) on Serial (`BW_RESULT`), the LCD and the web page. | M | T | Verified (web page 2026-11-24, v8.6.2) |
 | FR-BW-5 | The test shall run in router mode or direct mode (echo server as access point), chosen in the menu. | M | M | Planned |
 | FR-BW-6 | The controller shall read the echo server's uptime before and after each series over UDP and mark the series unreliable if the echo server restarted. | M | T | Verified (`echo_restarted=0`) |
 | FR-BW-7 | Each board shall measure its own current, voltage and power with its INA226, at the same time. The echo server shall print its values on Serial and send them to the controller in its UDP status message; the controller shall report both with the test results. | S | T | Verified (A ≈ 0.92–0.96 W, B ≈ 0.67 W during a series) |
@@ -139,10 +139,10 @@ I = inspection (code, files or documentation).
 |-----|------------------------------|--|---|--------|
 | FR-CLIENT-1 | Clients on the router network shall be listed and classified from an authorized source (the router's client list). | C | M | Verified 2026-11-22 (router page: device name, MAC, IP address, Wi-Fi band, manage/block; `lab8-esp32` 192.168.32.2 and `lab8-echo` 192.168.32.6, both on 2.4 GHz; no wired clients; other household devices not part of the test) |
 | FR-LCD-1 | The web page shall offer a form whose text is shown on the LCD. | C | M | Planned |
-| FR-RADAR-1 | Phase 1: board A shall step its reflector through 24 angles (15°, 360°), recording the router's beacons (RSSI, channel, UTC) in a 4 s window per angle with the motor at rest and coils off. | C | T | Planned |
-| FR-RADAR-2 | Phase 1: the median per angle shall be fitted to a Gaussian with a floor, giving the router's direction θ₀, beam width σ, leakage C and contrast A/C; a sweep without reflector shall serve as reference. | C | M | Planned |
-| FR-RADAR-6 | Before measuring, the radar shall home on the index (TMAG5273 + magnet, index = 180°) and self-calibrate during two full turns without radio measurements: steps per turn, background field per angle, index thresholds, direction of rotation, repeatability within ±1 step. During measurement it shall rotate continuously in one direction and re-reference the step count at every index pulse. | C | T | Planned |
-| FR-RADAR-3 | The router channel shall not be locked; it shall be logged with every value, the baseline calculated per channel, and values near a channel change flagged. | C | I | Planned |
+| FR-RADAR-1 | Phase 1: board A shall step its reflector through 24 angles (15°, 360°), recording the router's beacons (RSSI, channel, UTC) in a 4 s window per angle with the motor at rest and coils off. | C | T | Partly verified 2026-12-07: 36 angles (10°) and 3.5 s per angle, coils off. `WiFi.RSSI()` is read instead of single beacons; no UTC time |
+| FR-RADAR-2 | Phase 1: the median per angle shall be fitted to a Gaussian with a floor, giving the router's direction θ₀, beam width σ, leakage C and contrast A/C; a sweep without reflector shall serve as reference. | C | M | Partly verified 2026-12-07: θ₀ = 150° ± 15° over 9 turns; sweep without reflector not done |
+| FR-RADAR-6 | Before measuring, the radar shall home on the index (TMAG5273 + magnet, index = 180°) and self-calibrate during two full turns without radio measurements: steps per turn, background field per angle, index thresholds, direction of rotation, repeatability within ±1 step. During measurement it shall rotate continuously in one direction and re-reference the step count at every index pulse. | C | T | Not met 2026-12-07: TMAG5273 not found at start; self-calibration not implemented |
+| FR-RADAR-3 | The router channel shall not be locked; it shall be logged with every value, the baseline calculated per channel, and values near a channel change flagged. | C | I | Partly: the channel is logged with every value (11 throughout); no baseline per channel |
 | FR-RADAR-4 | Phase 2a: slaves B and C shall listen to the router beacons in the same windows; movement shall be detected as increased variation per link against an empty-room calibration, giving a sector. | C | M | First result 2026-11-22 (slave B only, no calibration yet): B reports RSSI window, PIR and power to A every second; with A and B on two legs of a V from the router, walking across A's leg lowered A's level 3–4 dB with B unchanged, walking across B's leg gave B a spread up to 4.8 dB and a 4 dB drop. Test 2 (both links at −62 dBm): A's leg −3…−6 dB on A only; B's leg a dip to −75 dBm and spread up to 5.0 dB on B, confirmed by the PIR. PIR false triggers from a towel rail and warm pipe fixed by aiming. Test 3 (B nearly in line with A): a person next to A changed A's link up to ≈ 10 dB, more than any crossing; the baseline must be taken with nobody near a board. Test 4: empty-room calibration (`k`, 30 s) implemented; 140 s quiet with no false alarm, walking detected; sector needs separate paths (V layout). |
 | FR-RADAR-5 | Phase 2b: A, B and C shall take turns transmitting bursts in NTP-scheduled slots with guard times; A's reflector shall home in within the sector, one angle per round. | C | M | Planned |
 
@@ -159,7 +159,7 @@ I = inspection (code, files or documentation).
 | NFR-RT-7 | Slot start jitter shall be below 1 ms for 99 % of slots. | S | T | Planned |
 | NFR-RT-8 | Sensors shall be sampled at full UTC seconds on all boards. | S | I | Planned |
 | NFR-RT-9 | Web requests, uploads, the internet check and motor movement shall only run in the idle window. | M | I | Planned |
-| NFR-NET-1 | The boards shall have DHCP reservations: controller A (`lab8-esp32`) at `192.168.32.50`, echo server B (`lab8-echo`) at `192.168.32.51`, slave C (`lab8-echo2`) at `192.168.32.52`. | S | M | Planned |
+| NFR-NET-1 | The boards shall have DHCP reservations: controller A (`lab8-esp32`) at `192.168.32.50`, echo server B (`lab8-echo`) at `192.168.32.51`, slave C (`lab8-echo2`) at `192.168.32.52`. | S | M | Verified 2026-11-24 |
 | NFR-NET-2 | After a reset, the controller shall be back on Wi-Fi within about 5 s (3 s menu window + connect). | S | M | Verified |
 | NFR-CLK-1 | The clock shall be within 2 minutes of the PC's clock once NTP is set. | M | T | Verified |
 | NFR-MEM-1 | Stored scan results shall be limited to 40 networks and graph history to a fixed ring buffer. | M | I | Implemented / Planned |
@@ -201,11 +201,12 @@ I = inspection (code, files or documentation).
 | 8.5b data and graphs | FR-DATA-1…6, NFR-RT-4…9 | collector loss/damage test; RT jitter and offset logs | Planned |
 | Feature 2 | FR-CLIENT-1 | manual check of the router's client list | Verified 2026-11-22 |
 | Movement monitor | FR-RADAR-4 (first part), HW-11 | `MOVE` lines: still, walk across A's leg, walk across B's leg | First result 2026-11-22 |
-| Features 6, 7 | FR-LCD-1, FR-RADAR-1…5, SEC-8, HW-7 | to be defined | Planned |
+| Radar phase 1 | FR-RADAR-1…3, FR-RADAR-6, HW-7 | `lab8_radar_phase1.cpp`; `docs/lab8_test_protocol.md`, S-8 and S-9 | Direction found; index and self-calibration remain |
+| Feature 6, radar phase 2b | FR-LCD-1, FR-RADAR-5, SEC-8 | to be defined | Planned |
 
 # 8. Open items
 
-1. DHCP reservations for all three boards (NFR-NET-1).
+1. Index sensor and self-calibration in the radar (FR-RADAR-6).
 2. Router checks not yet reported: CGNAT, WAN administration, admin password, WPA mode, WPS, guest network, firmware (SEC-10).
 3. Menu erase (FR-CRED-2) and wrong-password case not yet tested.
 4. mDNS works (`lab8-esp32.local` opens the page); check whether the router's DNS also resolves `lab8-esp32` (`nslookup`).

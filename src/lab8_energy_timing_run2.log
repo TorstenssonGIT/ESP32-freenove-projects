@@ -1,0 +1,346 @@
+ESP-ROM:esp32s3-20210327
+Build:Mar 27 2021
+rst:0x1 (POWERON),boot:0x2b (SPI_FAST_FLASH_BOOT)
+SPIWP:0xee
+mode:DIO, clock div:1
+load:0x3fce2820,len:0x10cc
+load:0x403c8700,len:0xc2c
+load:0x403cb700,len:0x30b0
+entry 0x403c88b8
+FW_VERSION v8.9.1
+INA226 ok=0
+TIMING_START cycles=30
+ESP-ROM:esp32s3-20210327
+Build:Mar 27 2021
+rst:0x5 (DSLEEP),boot:0x2b (SPI_FAST_FLASH_BOOT)
+SPIWP:0xee
+mode:DIO, clock div:1
+load:0x3fce2820,len:0x10cc
+load:0x403c8700,len:0xc2c
+load:0x403cb700,len:0x30b0
+entry 0x403c88b8
+
+CYCLE n=1 mode=normal ok=1 boot_ms=55 connect_ms=3826 sample_ms=1000 calc_us=80 send_ms=600.8 echo=0 awake_ms=5483 i_ma=nan
+ESP-ROM:esp32s3-20210327
+Build:Mar 27 2021
+rst:0x5 (DSLEEP),boot:0x2b (SPI_FAST_FLASH_BOOT)
+SPIWP:0xee
+mode:DIO, clock div:1
+load:0x3fce2820,len:0x10cc
+load:0x403c8700,len:0xc2c
+load:0x403cb700,len:0x30b0
+entry 0x403c88b8
+
+CYCLE n=2 mode=normal ok=1 boot_ms=55 connect_ms=2144 sample_ms=1000 calc_us=112 send_ms=600.8 echo=0 awake_ms=3801 i_ma=nan
+ESP-ROM:esp32s3-20210327
+Build:Mar 27 2021
+rst:0x5 (DSLEEP),boot:0x2b (SPI_FAST_FLASH_BOOT)
+SPIWP:0xee
+mode:DIO, clock div:1
+load:0x3fce2820,len:0x10cc
+load:0x403c8700,len:0xc2c
+load:0x403cb700,len:0x30b0
+entry 0x403c88b8
+
+CYCLE n=3 mode=normal ok=1 boot_ms=55 connect_ms=2146 sample_ms=1000 calc_us=82 send_ms=600.8 echo=0 awake_ms=3803 i_ma=nan
+ESP-ROM:esp32s3-20210327
+Build:Mar 27 2021
+rst:0x5 (DSLEEP),boot:0x2b (SPI_FAST_FLASH_BOOT)
+SPIWP:0xee
+mode:DIO, clock div:1
+load:0x3fce2820,len:0x10cc
+load:0x403c8700,len:0xc2c
+load:0x403cb700,len:0x30b0
+entry 0x403c88b8
+
+CYCLE n=4 mode=normal ok=1 boot_ms=55 connect_ms=2149 sample_ms=1000 calc_us=109 send_ms=600.8 echo=0 awake_ms=3806 i_ma=nan
+ESP-ROM:esp32s3-20210327
+Build:Mar 27 2021
+rst:0x5 (DSLEEP),boot:0x2b (SPI_FAST_FLASH_BOOT)
+SPIWP:0xee
+mode:DIO, clock div:1
+load:0x3fce2820,len:0x10cc
+load:0x403c8700,len:0xc2c
+load:0x403cb700,len:0x30b0
+entry 0x403c88b8
+
+CYCLE n=5 mode=normal ok=1 boot_ms=55 connect_ms=2149 sample_ms=1000 calc_us=81 send_ms=600.8 echo=0 awake_ms=3806 i_ma=nan
+ESP-ROM:esp32s3-20210327
+Build:Mar 27 2021
+rst:0x5 (DSLEEP),boot:0x2b (SPI_FAST_FLASH_BOOT)
+SPIWP:0xee
+mode:DIO, clock div:1
+load:0x3fce2820,len:0x10cc
+load:0x403c8700,len:0xc2c
+load:0x403cb700,len:0x30b0
+entry 0x403c88b8
+
+CYCLE n=6 mode=normal ok=1 boot_ms=55 connect_ms=2142 sample_ms=1000 calc_us=112 send_ms=600.8 echo=0 awake_ms=3799 i_ma=nan
+ESP-ROM:esp32s3-20210327
+Build:Mar 27 2021
+rst:0x5 (DSLEEP),boot:0x2b (SPI_FAST_FLASH_BOOT)
+SPIWP:0xee
+mode:DIO, clock div:1
+load:0x3fce2820,len:0x10cc
+load:0x403c8700,len:0xc2c
+load:0x403cb700,len:0x30b0
+entry 0x403c88b8
+
+CYCLE n=7 mode=normal ok=1 boot_ms=55 connect_ms=2146 sample_ms=1000 calc_us=82 send_ms=600.8 echo=0 awake_ms=3803 i_ma=nan
+ESP-ROM:esp32s3-20210327
+Build:Mar 27 2021
+rst:0x5 (DSLEEP),boot:0x2b (SPI_FAST_FLASH_BOOT)
+SPIWP:0xee
+mode:DIO, clock div:1
+load:0x3fce2820,len:0x10cc
+load:0x403c8700,len:0xc2c
+load:0x403cb700,len:0x30b0
+entry 0x403c88b8
+
+CYCLE n=8 mode=normal ok=1 boot_ms=55 connect_ms=2153 sample_ms=1000 calc_us=108 send_ms=600.8 echo=0 awake_ms=3810 i_ma=nan
+ESP-ROM:esp32s3-20210327
+Build:Mar 27 2021
+rst:0x5 (DSLEEP),boot:0x2b (SPI_FAST_FLASH_BOOT)
+SPIWP:0xee
+mode:DIO, clock div:1
+load:0x3fce2820,len:0x10cc
+load:0x403c8700,len:0xc2c
+load:0x403cb700,len:0x30b0
+entry 0x403c88b8
+
+CYCLE n=9 mode=normal ok=1 boot_ms=55 connect_ms=3150 sample_ms=1000 calc_us=113 send_ms=600.7 echo=0 awake_ms=4807 i_ma=nan
+ESP-ROM:esp32s3-20210327
+Build:Mar 27 2021
+rst:0x5 (DSLEEP),boot:0x2b (SPI_FAST_FLASH_BOOT)
+SPIWP:0xee
+mode:DIO, clock div:1
+load:0x3fce2820,len:0x10cc
+load:0x403c8700,len:0xc2c
+load:0x403cb700,len:0x30b0
+entry 0x403c88b8
+
+CYCLE n=10 mode=normal ok=1 boot_ms=55 connect_ms=1638 sample_ms=1000 calc_us=82 send_ms=600.8 echo=0 awake_ms=3295 i_ma=nan
+ESP-ROM:esp32s3-20210327
+Build:Mar 27 2021
+rst:0x5 (DSLEEP),boot:0x2b (SPI_FAST_FLASH_BOOT)
+SPIWP:0xee
+mode:DIO, clock div:1
+load:0x3fce2820,len:0x10cc
+load:0x403c8700,len:0xc2c
+load:0x403cb700,len:0x30b0
+entry 0x403c88b8
+
+CYCLE n=11 mode=fast ok=1 boot_ms=55 connect_ms=2142 sample_ms=1000 calc_us=80 send_ms=600.8 echo=0 awake_ms=3799 i_ma=nan
+ESP-ROM:esp32s3-20210327
+Build:Mar 27 2021
+rst:0x5 (DSLEEP),boot:0x2b (SPI_FAST_FLASH_BOOT)
+SPIWP:0xee
+mode:DIO, clock div:1
+load:0x3fce2820,len:0x10cc
+load:0x403c8700,len:0xc2c
+load:0x403cb700,len:0x30b0
+entry 0x403c88b8
+
+CYCLE n=12 mode=fast ok=0 boot_ms=55 connect_ms=15046 sample_ms=0 calc_us=0 send_ms=0.0 echo=0 awake_ms=0 i_ma=0
+ESP-ROM:esp32s3-20210327
+Build:Mar 27 2021
+rst:0x5 (DSLEEP),boot:0x2b (SPI_FAST_FLASH_BOOT)
+SPIWP:0xee
+mode:DIO, clock div:1
+load:0x3fce2820,len:0x10cc
+load:0x403c8700,len:0xc2c
+load:0x403cb700,len:0x30b0
+entry 0x403c88b8
+
+CYCLE n=13 mode=fast ok=1 boot_ms=55 connect_ms=2146 sample_ms=1000 calc_us=81 send_ms=600.8 echo=0 awake_ms=3803 i_ma=nan
+ESP-ROM:esp32s3-20210327
+Build:Mar 27 2021
+rst:0x5 (DSLEEP),boot:0x2b (SPI_FAST_FLASH_BOOT)
+SPIWP:0xee
+mode:DIO, clock div:1
+load:0x3fce2820,len:0x10cc
+load:0x403c8700,len:0xc2c
+load:0x403cb700,len:0x30b0
+entry 0x403c88b8
+
+CYCLE n=14 mode=fast ok=1 boot_ms=55 connect_ms=2143 sample_ms=1000 calc_us=112 send_ms=600.8 echo=0 awake_ms=3800 i_ma=nan
+ESP-ROM:esp32s3-20210327
+Build:Mar 27 2021
+rst:0x5 (DSLEEP),boot:0x2b (SPI_FAST_FLASH_BOOT)
+SPIWP:0xee
+mode:DIO, clock div:1
+load:0x3fce2820,len:0x10cc
+load:0x403c8700,len:0xc2c
+load:0x403cb700,len:0x30b0
+entry 0x403c88b8
+
+CYCLE n=15 mode=fast ok=1 boot_ms=55 connect_ms=2156 sample_ms=1000 calc_us=112 send_ms=600.8 echo=0 awake_ms=3813 i_ma=nan
+ESP-ROM:esp32s3-20210327
+Build:Mar 27 2021
+rst:0x5 (DSLEEP),boot:0x2b (SPI_FAST_FLASH_BOOT)
+SPIWP:0xee
+mode:DIO, clock div:1
+load:0x3fce2820,len:0x10cc
+load:0x403c8700,len:0xc2c
+load:0x403cb700,len:0x30b0
+entry 0x403c88b8
+
+CYCLE n=16 mode=fast ok=1 boot_ms=55 connect_ms=2153 sample_ms=1000 calc_us=111 send_ms=600.8 echo=0 awake_ms=3810 i_ma=nan
+ESP-ROM:esp32s3-20210327
+Build:Mar 27 2021
+rst:0x5 (DSLEEP),boot:0x2b (SPI_FAST_FLASH_BOOT)
+SPIWP:0xee
+mode:DIO, clock div:1
+load:0x3fce2820,len:0x10cc
+load:0x403c8700,len:0xc2c
+load:0x403cb700,len:0x30b0
+entry 0x403c88b8
+
+CYCLE n=17 mode=fast ok=1 boot_ms=55 connect_ms=2143 sample_ms=1000 calc_us=109 send_ms=600.8 echo=0 awake_ms=3800 i_ma=nan
+ESP-ROM:esp32s3-20210327
+Build:Mar 27 2021
+rst:0x5 (DSLEEP),boot:0x2b (SPI_FAST_FLASH_BOOT)
+SPIWP:0xee
+mode:DIO, clock div:1
+load:0x3fce2820,len:0x10cc
+load:0x403c8700,len:0xc2c
+load:0x403cb700,len:0x30b0
+entry 0x403c88b8
+
+CYCLE n=18 mode=fast ok=1 boot_ms=55 connect_ms=2142 sample_ms=1000 calc_us=82 send_ms=600.8 echo=0 awake_ms=3799 i_ma=nan
+ESP-ROM:esp32s3-20210327
+Build:Mar 27 2021
+rst:0x5 (DSLEEP),boot:0x2b (SPI_FAST_FLASH_BOOT)
+SPIWP:0xee
+mode:DIO, clock div:1
+load:0x3fce2820,len:0x10cc
+load:0x403c8700,len:0xc2c
+load:0x403cb700,len:0x30b0
+entry 0x403c88b8
+
+CYCLE n=19 mode=fast ok=1 boot_ms=55 connect_ms=2138 sample_ms=1000 calc_us=82 send_ms=600.8 echo=0 awake_ms=3795 i_ma=nan
+ESP-ROM:esp32s3-20210327
+Build:Mar 27 2021
+rst:0x5 (DSLEEP),boot:0x2b (SPI_FAST_FLASH_BOOT)
+SPIWP:0xee
+mode:DIO, clock div:1
+load:0x3fce2820,len:0x10cc
+load:0x403c8700,len:0xc2c
+load:0x403cb700,len:0x30b0
+entry 0x403c88b8
+
+CYCLE n=20 mode=fast ok=1 boot_ms=55 connect_ms=2155 sample_ms=1000 calc_us=81 send_ms=600.8 echo=0 awake_ms=3812 i_ma=nan
+ESP-ROM:esp32s3-20210327
+Build:Mar 27 2021
+rst:0x5 (DSLEEP),boot:0x2b (SPI_FAST_FLASH_BOOT)
+SPIWP:0xee
+mode:DIO, clock div:1
+load:0x3fce2820,len:0x10cc
+load:0x403c8700,len:0xc2c
+load:0x403cb700,len:0x30b0
+entry 0x403c88b8
+
+CYCLE n=21 mode=static ok=1 boot_ms=55 connect_ms=623 sample_ms=1000 calc_us=81 send_ms=600.8 echo=0 awake_ms=2280 i_ma=nan
+ESP-ROM:esp32s3-20210327
+Build:Mar 27 2021
+rst:0x5 (DSLEEP),boot:0x2b (SPI_FAST_FLASH_BOOT)
+SPIWP:0xee
+mode:DIO, clock div:1
+load:0x3fce2820,len:0x10cc
+load:0x403c8700,len:0xc2c
+load:0x403cb700,len:0x30b0
+entry 0x403c88b8
+
+CYCLE n=22 mode=static ok=1 boot_ms=55 connect_ms=676 sample_ms=1000 calc_us=82 send_ms=600.8 echo=0 awake_ms=2333 i_ma=nan
+ESP-ROM:esp32s3-20210327
+Build:Mar 27 2021
+rst:0x5 (DSLEEP),boot:0x2b (SPI_FAST_FLASH_BOOT)
+SPIWP:0xee
+mode:DIO, clock div:1
+load:0x3fce2820,len:0x10cc
+load:0x403c8700,len:0xc2c
+load:0x403cb700,len:0x30b0
+entry 0x403c88b8
+
+CYCLE n=23 mode=static ok=1 boot_ms=55 connect_ms=630 sample_ms=1000 calc_us=82 send_ms=600.8 echo=0 awake_ms=2287 i_ma=nan
+ESP-ROM:esp32s3-20210327
+Build:Mar 27 2021
+rst:0x5 (DSLEEP),boot:0x2b (SPI_FAST_FLASH_BOOT)
+SPIWP:0xee
+mode:DIO, clock div:1
+load:0x3fce2820,len:0x10cc
+load:0x403c8700,len:0xc2c
+load:0x403cb700,len:0x30b0
+entry 0x403c88b8
+
+CYCLE n=24 mode=static ok=1 boot_ms=55 connect_ms=631 sample_ms=1000 calc_us=82 send_ms=600.8 echo=0 awake_ms=2288 i_ma=nan
+ESP-ROM:esp32s3-20210327
+Build:Mar 27 2021
+rst:0x5 (DSLEEP),boot:0x2b (SPI_FAST_FLASH_BOOT)
+SPIWP:0xee
+mode:DIO, clock div:1
+load:0x3fce2820,len:0x10cc
+load:0x403c8700,len:0xc2c
+load:0x403cb700,len:0x30b0
+entry 0x403c88b8
+
+CYCLE n=25 mode=static ok=1 boot_ms=55 connect_ms=625 sample_ms=1000 calc_us=82 send_ms=600.8 echo=0 awake_ms=2282 i_ma=nan
+ESP-ROM:esp32s3-20210327
+Build:Mar 27 2021
+rst:0x5 (DSLEEP),boot:0x2b (SPI_FAST_FLASH_BOOT)
+SPIWP:0xee
+mode:DIO, clock div:1
+load:0x3fce2820,len:0x10cc
+load:0x403c8700,len:0xc2c
+load:0x403cb700,len:0x30b0
+entry 0x403c88b8
+
+CYCLE n=26 mode=static ok=1 boot_ms=55 connect_ms=625 sample_ms=1000 calc_us=80 send_ms=600.8 echo=0 awake_ms=2282 i_ma=nan
+ESP-ROM:esp32s3-20210327
+Build:Mar 27 2021
+rst:0x5 (DSLEEP),boot:0x2b (SPI_FAST_FLASH_BOOT)
+SPIWP:0xee
+mode:DIO, clock div:1
+load:0x3fce2820,len:0x10cc
+load:0x403c8700,len:0xc2c
+load:0x403cb700,len:0x30b0
+entry 0x403c88b8
+
+CYCLE n=27 mode=static ok=1 boot_ms=55 connect_ms=624 sample_ms=1000 calc_us=82 send_ms=600.8 echo=0 awake_ms=2281 i_ma=nan
+ESP-ROM:esp32s3-20210327
+Build:Mar 27 2021
+rst:0x5 (DSLEEP),boot:0x2b (SPI_FAST_FLASH_BOOT)
+SPIWP:0xee
+mode:DIO, clock div:1
+load:0x3fce2820,len:0x10cc
+load:0x403c8700,len:0xc2c
+load:0x403cb700,len:0x30b0
+entry 0x403c88b8
+
+CYCLE n=28 mode=static ok=1 boot_ms=55 connect_ms=627 sample_ms=1000 calc_us=82 send_ms=600.8 echo=0 awake_ms=2284 i_ma=nan
+ESP-ROM:esp32s3-20210327
+Build:Mar 27 2021
+rst:0x5 (DSLEEP),boot:0x2b (SPI_FAST_FLASH_BOOT)
+SPIWP:0xee
+mode:DIO, clock div:1
+load:0x3fce2820,len:0x10cc
+load:0x403c8700,len:0xc2c
+load:0x403cb700,len:0x30b0
+entry 0x403c88b8
+
+CYCLE n=29 mode=static ok=1 boot_ms=55 connect_ms=634 sample_ms=1000 calc_us=82 send_ms=600.8 echo=0 awake_ms=2291 i_ma=nan
+ESP-ROM:esp32s3-20210327
+Build:Mar 27 2021
+rst:0x5 (DSLEEP),boot:0x2b (SPI_FAST_FLASH_BOOT)
+SPIWP:0xee
+mode:DIO, clock div:1
+load:0x3fce2820,len:0x10cc
+load:0x403c8700,len:0xc2c
+load:0x403cb700,len:0x30b0
+entry 0x403c88b8
+
+CYCLE n=30 mode=static ok=1 boot_ms=55 connect_ms=628 sample_ms=1000 calc_us=82 send_ms=600.8 echo=0 awake_ms=2285 i_ma=nan
+TIMING_SUMMARY mode=normal n=10 echo_ok=0 boot_ms=55 connect_ms=2148 sample_ms=1000 calc_us=95 send_ms=600.8 awake_ms=3805 i_ma=nan
+TIMING_SUMMARY mode=fast n=9 echo_ok=0 boot_ms=55 connect_ms=2143 sample_ms=1000 calc_us=82 send_ms=600.8 awake_ms=3800 i_ma=nan
+TIMING_SUMMARY mode=static n=10 echo_ok=0 boot_ms=55 connect_ms=628 sample_ms=1000 calc_us=82 send_ms=600.8 awake_ms=2285 i_ma=nan
+TIMING_DONE (press reset to run again)
