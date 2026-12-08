@@ -20,6 +20,10 @@ Last updated: 2026-12-08.
 | Minnes- & CPU-optimering (real RAM/flash, threads) | `lab8_kk3_energy.md` §8 | ✅ |
 | Hållbar utveckling (miljö, socialt/etiskt, ekonomiskt; Agenda 2030; no PII) | `lab8_kk3_energy.md` §9 | ✅ |
 
+| Uppmätta tider för energibudgeten, och en uppmätt optimering | `lab8_kk3_energy.md` §4.1; firmware `lab8_energy_timing.cpp` | ✅ |
+| Livslängd, OTA, e-avfall, EU-regler | `lab8_kk3_energy.md` §9 | ✅ |
+| Testprotokoll, självtest, felsökning på mål | `docs/lab8_test_protocol.md` | ✅ |
+
 ## Project-completion items (KK3 = "all documents complete + energy/resource usage")
 
 | Item | Building block | Status |
@@ -28,7 +32,7 @@ Last updated: 2026-12-08.
 | 8.6.2 bandwidth web visualisation (per-size charts, NTP timestamps, r-gap) | `lab8_wifi.md`; firmware `src/lab8_bandwidth.cpp` | ✅ |
 | Versioning scheme (v8.SECTION.N) | firmware header + web page | ✅ |
 | RT implications: blocking r-test, off-core web server, same-link sensing | `lab8_wifi_rt_design.md` §8.1, §8.2 | ✅ |
-| Resource usage (RAM 18.7 %, flash 34.2 %, threads) | `lab8_kk3_energy.md` §8 | ✅ |
+| Resource usage (RAM 18.7 %, flash 34.4 %, threads) | `lab8_kk3_energy.md` §8 | ✅ |
 | Finding: Wi-Fi spread leads the PIR on approach | `lab8_wifi.md` (movement test) | ✅ |
 | Supply check: A+motor on KVM 100 W USB-C; B on 5 V/3 A power bank | `lab8_kk3_energy.md` §2, §4 | ✅ |
 | Regulator is a linear LDO (verified, DevKitC-1) | `lab8_kk3_energy.md` §2, §5 | ✅ |
@@ -56,7 +60,7 @@ Last updated: 2026-12-08.
 
 ## Remaining work (to finish KK3)
 
-1. ⬜ **8.7.1 demo** — flash and hardware-test v8.7.1: PIR off on C, `c_p_mw` on A's
+1. ✅ **8.7.1 demo** — flash and hardware-test v8.7.1: PIR off on C, `c_p_mw` on A's
    MOVE line, INA226 power on C (idle + under load). Then verified merge.
 2. ✅ **Build the reflector rig and test** — block 7, phase 1: build the papperslöjd
    reflector (λ/4 foil/card on the motor axis), phase-1 firmware (one turn, log RSSI
@@ -71,9 +75,9 @@ Last updated: 2026-12-08.
   `lab8_wifi_rt_design.md` §8.2 / `lab8_kk3_energy.md` §8.1. **Sequencing: keep the
   current single-threaded design until the reflector system is up and running, then
   do this** — it is not a necessity, so no risk to the working build before then.
-- 🟡 **KK3 overview report** — assembled 2026-12-08; to be reviewed.
+- 🟡 **KK3 design report** (`lab8_kk3_design_report`) — assembled 2026-12-08; to be reviewed.
 - ⬜ **Swedish Word versions** — all docs; deferred until delivery (no translation before then).
-- 🟡 Optional KK2-conclusion line: add "Wi-Fi leads the PIR on approach" to the KK2
-  design report conclusions (finding is already in `lab8_wifi.md`).
+- ✅ "Wi-Fi leads the PIR on approach" is in the KK3 design report (section 4 and
+  conclusion 3). The KK2 report stays as handed in.
 - ⬜ Future work (not required): run the monitor through the r-test with rate-aware
   statistics as a high-rate active-sensing probe (`lab8_wifi_rt_design.md` §8.2).

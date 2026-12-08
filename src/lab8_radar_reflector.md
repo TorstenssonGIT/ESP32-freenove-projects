@@ -1,7 +1,7 @@
 ---
 title: "Lab 8 – Wi-Fi radar, phase 1: reflector and mechanical build"
 author: "Johan Torstensson"
-date: "2026-11-17"
+date: "2026-12-08 (first version 2026-11-17)"
 ---
 
 # 1. Purpose
@@ -240,18 +240,13 @@ were recorded on 2026-12-07 with `lab8_radar_phase1.cpp`, in steps of 10°
 - **Limit.** The router was measured in one position. A second position would
   show that θ₀ follows the router.
 
-## 9.2 Dimensions to record
+## 9.2 Setup during the measurement
 
-| Measurement | Value |
+| Item | Value |
 |---|---|
-| Antenna end below the lid | |
-| Cylinder height (final) | |
-| Clearance cylinder top → lid | |
-| Smallest clearance antenna → cylinder during a full turn | |
-| Cup cut height / diameter at the cut | |
-| Measured inside diameter of the final cylinder | |
 | Distance and direction to the router | ≈ 3 m through a wall; ≈ 145° by protractor (0° = start angle) |
-| Router channel during the reference sweep | |
+| Router channel | 11 in all turns |
+| Reflector | Built to the dimensions in section 3; the final dimensions were not measured |
 
 ## 9.3 Photos of the build
 

@@ -1,0 +1,255 @@
+ESP-ROM:esp32s3-20210327
+Build:Mar 27 2021
+rst:0x1 (POWERON),boot:0xb (SPI_FAST_FLASH_BOOT)
+SPIWP:0xee
+mode:DIO, clock div:1
+load:0x3fce2820,len:0x10cc
+load:0x403c8700,len:0xc2c
+load:0x403cb700,len:0x30b0
+entry 0x403c88b8
+FW_VERSION v8.9.0
+INA226 ok=1
+TIMING_START cycles=20
+ESP-ROM:esp32s3-20210327
+Build:Mar 27 2021
+rst:0x5 (DSLEEP),boot:0xb (SPI_FAST_FLASH_BOOT)
+pro cpu reset by JTAG
+SPIWP:0xee
+mode:DIO, clock div:1
+load:0x3fce2820,len:0x10cc
+load:0x403c8700,len:0xc2c
+load:0x403cb700,len:0x30b0
+entry 0x403c88b8
+
+CYCLE n=1 mode=normal ok=1 boot_ms=57 connect_ms=3824 sample_ms=1009 calc_us=111 send_ms=501.1 echo=0 awake_ms=5393 i_ma=101
+ESP-ROM:esp32s3-20210327
+Build:Mar 27 2021
+rst:0x5 (DSLEEP),boot:0xb (SPI_FAST_FLASH_BOOT)
+pro cpu reset by JTAG
+SPIWP:0xee
+mode:DIO, clock div:1
+load:0x3fce2820,len:0x10cc
+load:0x403c8700,len:0xc2c
+load:0x403cb700,len:0x30b0
+entry 0x403c88b8
+
+CYCLE n=2 mode=normal ok=1 boot_ms=57 connect_ms=2139 sample_ms=1009 calc_us=83 send_ms=501.2 echo=0 awake_ms=3708 i_ma=101
+ESP-ROM:esp32s3-20210327
+Build:Mar 27 2021
+rst:0x5 (DSLEEP),boot:0xb (SPI_FAST_FLASH_BOOT)
+pro cpu reset by JTAG
+SPIWP:0xee
+mode:DIO, clock div:1
+load:0x3fce2820,len:0x10cc
+load:0x403c8700,len:0xc2c
+load:0x403cb700,len:0x30b0
+entry 0x403c88b8
+
+CYCLE n=3 mode=normal ok=1 boot_ms=57 connect_ms=2148 sample_ms=1009 calc_us=83 send_ms=501.1 echo=0 awake_ms=3717 i_ma=101
+ESP-ROM:esp32s3-20210327
+Build:Mar 27 2021
+rst:0x5 (DSLEEP),boot:0xb (SPI_FAST_FLASH_BOOT)
+pro cpu reset by JTAG
+SPIWP:0xee
+mode:DIO, clock div:1
+load:0x3fce2820,len:0x10cc
+load:0x403c8700,len:0xc2c
+load:0x403cb700,len:0x30b0
+entry 0x403c88b8
+
+CYCLE n=4 mode=normal ok=1 boot_ms=57 connect_ms=2144 sample_ms=1009 calc_us=83 send_ms=501.1 echo=0 awake_ms=3713 i_ma=101
+ESP-ROM:esp32s3-20210327
+Build:Mar 27 2021
+rst:0x5 (DSLEEP),boot:0xb (SPI_FAST_FLASH_BOOT)
+pro cpu reset by JTAG
+SPIWP:0xee
+mode:DIO, clock div:1
+load:0x3fce2820,len:0x10cc
+load:0x403c8700,len:0xc2c
+load:0x403cb700,len:0x30b0
+entry 0x403c88b8
+
+CYCLE n=5 mode=normal ok=1 boot_ms=57 connect_ms=2143 sample_ms=1009 calc_us=113 send_ms=501.1 echo=0 awake_ms=3712 i_ma=101
+ESP-ROM:esp32s3-20210327
+Build:Mar 27 2021
+rst:0x5 (DSLEEP),boot:0xb (SPI_FAST_FLASH_BOOT)
+pro cpu reset by JTAG
+SPIWP:0xee
+mode:DIO, clock div:1
+load:0x3fce2820,len:0x10cc
+load:0x403c8700,len:0xc2c
+load:0x403cb700,len:0x30b0
+entry 0x403c88b8
+
+CYCLE n=6 mode=normal ok=1 boot_ms=57 connect_ms=2144 sample_ms=1009 calc_us=83 send_ms=501.1 echo=0 awake_ms=3713 i_ma=101
+ESP-ROM:esp32s3-20210327
+Build:Mar 27 2021
+rst:0x5 (DSLEEP),boot:0xb (SPI_FAST_FLASH_BOOT)
+pro cpu reset by JTAG
+SPIWP:0xee
+mode:DIO, clock div:1
+load:0x3fce2820,len:0x10cc
+load:0x403c8700,len:0xc2c
+load:0x403cb700,len:0x30b0
+entry 0x403c88b8
+
+CYCLE n=7 mode=normal ok=1 boot_ms=57 connect_ms=2162 sample_ms=1009 calc_us=83 send_ms=501.2 echo=0 awake_ms=3731 i_ma=101
+ESP-ROM:esp32s3-20210327
+Build:Mar 27 2021
+rst:0x5 (DSLEEP),boot:0xb (SPI_FAST_FLASH_BOOT)
+pro cpu reset by JTAG
+SPIWP:0xee
+mode:DIO, clock div:1
+load:0x3fce2820,len:0x10cc
+load:0x403c8700,len:0xc2c
+load:0x403cb700,len:0x30b0
+entry 0x403c88b8
+
+CYCLE n=8 mode=normal ok=1 boot_ms=57 connect_ms=2141 sample_ms=1009 calc_us=111 send_ms=501.1 echo=0 awake_ms=3710 i_ma=101
+ESP-ROM:esp32s3-20210327
+Build:Mar 27 2021
+rst:0x5 (DSLEEP),boot:0xb (SPI_FAST_FLASH_BOOT)
+pro cpu reset by JTAG
+SPIWP:0xee
+mode:DIO, clock div:1
+load:0x3fce2820,len:0x10cc
+load:0x403c8700,len:0xc2c
+load:0x403cb700,len:0x30b0
+entry 0x403c88b8
+
+CYCLE n=9 mode=normal ok=1 boot_ms=57 connect_ms=2149 sample_ms=1009 calc_us=83 send_ms=501.1 echo=0 awake_ms=3718 i_ma=101
+ESP-ROM:esp32s3-20210327
+Build:Mar 27 2021
+rst:0x5 (DSLEEP),boot:0xb (SPI_FAST_FLASH_BOOT)
+pro cpu reset by JTAG
+SPIWP:0xee
+mode:DIO, clock div:1
+load:0x3fce2820,len:0x10cc
+load:0x403c8700,len:0xc2c
+load:0x403cb700,len:0x30b0
+entry 0x403c88b8
+
+CYCLE n=10 mode=normal ok=1 boot_ms=57 connect_ms=1648 sample_ms=1009 calc_us=115 send_ms=501.1 echo=0 awake_ms=3217 i_ma=101
+ESP-ROM:esp32s3-20210327
+Build:Mar 27 2021
+rst:0x5 (DSLEEP),boot:0xb (SPI_FAST_FLASH_BOOT)
+pro cpu reset by JTAG
+SPIWP:0xee
+mode:DIO, clock div:1
+load:0x3fce2820,len:0x10cc
+load:0x403c8700,len:0xc2c
+load:0x403cb700,len:0x30b0
+entry 0x403c88b8
+
+CYCLE n=11 mode=fast ok=1 boot_ms=57 connect_ms=2144 sample_ms=1009 calc_us=82 send_ms=501.1 echo=0 awake_ms=3713 i_ma=101
+ESP-ROM:esp32s3-20210327
+Build:Mar 27 2021
+rst:0x5 (DSLEEP),boot:0xb (SPI_FAST_FLASH_BOOT)
+pro cpu reset by JTAG
+SPIWP:0xee
+mode:DIO, clock div:1
+load:0x3fce2820,len:0x10cc
+load:0x403c8700,len:0xc2c
+load:0x403cb700,len:0x30b0
+entry 0x403c88b8
+
+CYCLE n=12 mode=fast ok=1 boot_ms=57 connect_ms=2147 sample_ms=1009 calc_us=83 send_ms=501.2 echo=0 awake_ms=3716 i_ma=101
+ESP-ROM:esp32s3-20210327
+Build:Mar 27 2021
+rst:0x5 (DSLEEP),boot:0xb (SPI_FAST_FLASH_BOOT)
+pro cpu reset by JTAG
+SPIWP:0xee
+mode:DIO, clock div:1
+load:0x3fce2820,len:0x10cc
+load:0x403c8700,len:0xc2c
+load:0x403cb700,len:0x30b0
+entry 0x403c88b8
+
+CYCLE n=13 mode=fast ok=1 boot_ms=57 connect_ms=2151 sample_ms=1009 calc_us=82 send_ms=501.2 echo=0 awake_ms=3720 i_ma=101
+ESP-ROM:esp32s3-20210327
+Build:Mar 27 2021
+rst:0x5 (DSLEEP),boot:0xb (SPI_FAST_FLASH_BOOT)
+pro cpu reset by JTAG
+SPIWP:0xee
+mode:DIO, clock div:1
+load:0x3fce2820,len:0x10cc
+load:0x403c8700,len:0xc2c
+load:0x403cb700,len:0x30b0
+entry 0x403c88b8
+
+CYCLE n=14 mode=fast ok=1 boot_ms=57 connect_ms=2144 sample_ms=1009 calc_us=113 send_ms=501.1 echo=0 awake_ms=3713 i_ma=101
+ESP-ROM:esp32s3-20210327
+Build:Mar 27 2021
+rst:0x5 (DSLEEP),boot:0xb (SPI_FAST_FLASH_BOOT)
+pro cpu reset by JTAG
+SPIWP:0xee
+mode:DIO, clock div:1
+load:0x3fce2820,len:0x10cc
+load:0x403c8700,len:0xc2c
+load:0x403cb700,len:0x30b0
+entry 0x403c88b8
+
+CYCLE n=15 mode=fast ok=1 boot_ms=57 connect_ms=2142 sample_ms=1009 calc_us=82 send_ms=501.1 echo=0 awake_ms=3711 i_ma=101
+ESP-ROM:esp32s3-20210327
+Build:Mar 27 2021
+rst:0x5 (DSLEEP),boot:0xb (SPI_FAST_FLASH_BOOT)
+pro cpu reset by JTAG
+SPIWP:0xee
+mode:DIO, clock div:1
+load:0x3fce2820,len:0x10cc
+load:0x403c8700,len:0xc2c
+load:0x403cb700,len:0x30b0
+entry 0x403c88b8
+
+CYCLE n=16 mode=fast ok=1 boot_ms=57 connect_ms=1649 sample_ms=1009 calc_us=83 send_ms=501.1 echo=0 awake_ms=3218 i_ma=101
+ESP-ROM:esp32s3-20210327
+Build:Mar 27 2021
+rst:0x5 (DSLEEP),boot:0xb (SPI_FAST_FLASH_BOOT)
+pro cpu reset by JTAG
+SPIWP:0xee
+mode:DIO, clock div:1
+load:0x3fce2820,len:0x10cc
+load:0x403c8700,len:0xc2c
+load:0x403cb700,len:0x30b0
+entry 0x403c88b8
+
+CYCLE n=17 mode=fast ok=1 boot_ms=57 connect_ms=2152 sample_ms=1009 calc_us=82 send_ms=501.1 echo=0 awake_ms=3721 i_ma=101
+ESP-ROM:esp32s3-20210327
+Build:Mar 27 2021
+rst:0x5 (DSLEEP),boot:0xb (SPI_FAST_FLASH_BOOT)
+pro cpu reset by JTAG
+SPIWP:0xee
+mode:DIO, clock div:1
+load:0x3fce2820,len:0x10cc
+load:0x403c8700,len:0xc2c
+load:0x403cb700,len:0x30b0
+entry 0x403c88b8
+
+CYCLE n=18 mode=fast ok=1 boot_ms=57 connect_ms=2140 sample_ms=1009 calc_us=83 send_ms=501.1 echo=0 awake_ms=3709 i_ma=101
+ESP-ROM:esp32s3-20210327
+Build:Mar 27 2021
+rst:0x5 (DSLEEP),boot:0xb (SPI_FAST_FLASH_BOOT)
+pro cpu reset by JTAG
+SPIWP:0xee
+mode:DIO, clock div:1
+load:0x3fce2820,len:0x10cc
+load:0x403c8700,len:0xc2c
+load:0x403cb700,len:0x30b0
+entry 0x403c88b8
+
+CYCLE n=19 mode=fast ok=1 boot_ms=57 connect_ms=1635 sample_ms=1009 calc_us=83 send_ms=501.1 echo=0 awake_ms=3204 i_ma=101
+ESP-ROM:esp32s3-20210327
+Build:Mar 27 2021
+rst:0x5 (DSLEEP),boot:0xb (SPI_FAST_FLASH_BOOT)
+pro cpu reset by JTAG
+SPIWP:0xee
+mode:DIO, clock div:1
+load:0x3fce2820,len:0x10cc
+load:0x403c8700,len:0xc2c
+load:0x403cb700,len:0x30b0
+entry 0x403c88b8
+
+CYCLE n=20 mode=fast ok=1 boot_ms=57 connect_ms=1645 sample_ms=1009 calc_us=83 send_ms=501.1 echo=0 awake_ms=3214 i_ma=101
+TIMING_SUMMARY mode=normal n=10 echo_ok=0 boot_ms=57 connect_ms=2144 sample_ms=1009 calc_us=83 send_ms=501.1 awake_ms=3713 i_ma=101
+TIMING_SUMMARY mode=fast n=10 echo_ok=0 boot_ms=57 connect_ms=2143 sample_ms=1009 calc_us=83 send_ms=501.1 awake_ms=3712 i_ma=101
+TIMING_DONE (press reset to run again)

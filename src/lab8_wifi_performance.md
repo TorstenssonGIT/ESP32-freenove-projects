@@ -3,7 +3,7 @@ title: |
   Lab 8 - Wi-Fi performance investigation\
   (why the throughput is low)
 author: "Johan Torstensson"
-date: "2026-11-26"
+date: "2026-12-08 (first version 2026-11-26)"
 ---
 
 # 0. Scope
@@ -104,12 +104,8 @@ streams to a nearby server and reports **down/up Mbit/s** and latency.
   it is much larger, the extra is the Internet path — either way it helps attribute where
   the milliseconds live.
 
-**Record here after running:**
-
-| Run | Down (Mbit/s) | Up (Mbit/s) | Latency (ms) |
-|-----|---------------|-------------|--------------|
-| 1   |               |             |              |
-| 2   |               |             |              |
+**Not run.** The test also measures the Internet connection, so iperf3 on the local
+network (§4.2) is used as the reference instead.
 
 ## 4.2 iperf3, PC ↔ PC on the LAN (pure Wi-Fi capacity)
 
@@ -277,7 +273,7 @@ A prints one line per run:
 - [x] **iperf3 UDP sweep** — done 2026-11-26: ceiling **~48 Mbit/s**, jitter 0.2–1.1 ms, loss ~0 below 45 Mbit (into §4.2/§4.3).
 - [x] **Bredbandskollen decision** — not run; it is WAN-bound, so iperf3 is the stated
       primary reference. (Could still be added later as a one-line real-world note.)
-- [ ] **Fill the reference tables and rebuild** the PDF once the numbers are in (record
+- [x] **Fill the reference tables and rebuild** the PDF once the numbers are in (record
       band = 2.4 GHz, TCP/UDP, and the two-hop note).
 - [x] **BUILT — ESP32-side windowed UDP throughput test (v8.7.0, `w` command).** Route (a)
       below is implemented and documented in §5.1: one-way burst, measures throughput +
@@ -293,4 +289,4 @@ A prints one line per run:
       not on the ESP32 — so Python does not shortcut the ESP side.* Route (a) made this
       unnecessary.
 - [x] iperf3 **UDP** sweep on the PC side (jitter/loss) — done 2026-11-26 (see above).
-- [ ] Add this document to the repo and the KK3 coverage checklist.
+- [x] Add this document to the repo and the KK3 coverage checklist.

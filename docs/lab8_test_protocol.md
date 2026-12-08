@@ -29,6 +29,7 @@ apart:
 | Router | ZTE MC888 Pro, 2.4 GHz |
 | Main firmware | `lab8_bandwidth.cpp`, up to v8.7.2 |
 | Radar firmware | `lab8_radar_phase1.cpp`, v8.8.0 |
+| Energy timing firmware | `lab8_energy_timing.cpp`, v8.9.1 |
 
 A dash in the date column means that the date was not recorded.
 
@@ -50,6 +51,8 @@ A dash in the date column means that the date was not recorded.
 | H-4 | HW-11 | Walk past the PIR, then leave | Output 1 on movement, then 0 | 1 on movement, 0 about 1 s after | – | PASS |
 | H-5 | HW-3 | Start board C with the INA226 connected | Found on the I2C bus | Found at 0x44 | 2026-11-30 | PASS |
 | H-6 | Energy estimate | Measure board C with Wi-Fi on; compare with the calculated 110 mA | Within ± 20 % (88–132 mA) | 124 mA (+13 %), 648 mW | 2026-11-30 | PASS |
+| H-7 | Energy estimate | Run `lab8_energy_timing.cpp`, normal mode, 10 cycles | Awake for the assumed 1 s per cycle | 3.2 s, of which 2.1 s is the Wi-Fi connection | 2026-12-08 | **FAIL** |
+| H-8 | Energy optimisation | Same test with the IP address remembered, 10 cycles | Shorter connection than in H-7 | 0.63 s instead of 2.15 s; awake 1.7 s | 2026-12-08 | PASS |
 
 # 5. Function tests
 
@@ -129,11 +132,11 @@ Set the expected result before running the test.
 
 # 10. Summary
 
-| Level | PASS | FAIL | MEASURED | NOT RUN |
-|---|---|---|---|---|
-| Logic (L) | 3 | 0 | 0 | 0 |
-| Hardware (H) | 5 | 0 | 1 | 0 |
-| Function (F) | 7 | 0 | 0 | 0 |
-| System (S) | 5 | 2 | 2 | 0 |
-| Still to run (R) | 0 | 0 | 0 | 4 |
-| **Total** | **20** | **2** | **3** | **4** |
+| Level | PASS | FAIL | MEASURED | NOT RUN | Total |
+|---|---|---|---|---|---|
+| Logic (L) | 3 | 0 | 0 | 0 | 3 |
+| Hardware (H) | 6 | 1 | 1 | 0 | 8 |
+| Function (F) | 7 | 0 | 0 | 0 | 7 |
+| System (S) | 5 | 2 | 2 | 0 | 9 |
+| Still to run (R) | 0 | 0 | 0 | 4 | 4 |
+| **Total** | **21** | **3** | **3** | **4** | **31** |
