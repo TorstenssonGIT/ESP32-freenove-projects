@@ -218,7 +218,7 @@ were recorded on 2026-12-07 with `lab8_radar_phase1.cpp`, in steps of 10°
 | Strongest angle (mean of 9 turns) | 150°, −51.7 dBm |
 | Weakest angle (mean of 9 turns) | 320°, −58.7 dBm |
 | Front-to-back ratio (strongest − weakest) | **7.0 dB** |
-| Beam width at half height | About 70° |
+| Beam width at half height (FWHM) | About 70° |
 
 - **Uncertainty.** ± 15° comes from how much the direction varies from turn to
   turn. A fit to the first five turns gave 148.4° ± 2.7°, but that only describes
@@ -239,6 +239,31 @@ were recorded on 2026-12-07 with `lab8_radar_phase1.cpp`, in steps of 10°
   so it is only a rough guide here.
 - **Limit.** The router was measured in one position. A second position would
   show that θ₀ follows the router.
+
+**What half height means.** Half height is the level halfway up the peak, like halfway up
+a hill:
+
+```
+ −51.7 dBm                 ___                  ← top
+                          /   \
+                         /     \
+ −53.3 dBm              /<─70°─>\               ← half height
+                       /         \
+                      /           \
+ −54.8 dBm  _________/             \_________   ← the level beside the peak
+
+                      118° 150° 186°
+```
+
+- The hill is 54.8 − 51.7 = 3.1 dB high.
+- Half of that is about 1.5 dB.
+- 1.5 dB below the top is about −53.3 dBm, and that is half height. The mean curve
+  crosses it at about 118° and 186°.
+
+The hill is about 70° wide there. The width is measured halfway up because the top is a
+single point and the foot has no clear edge. In Swedish it is called *halvvärdesbredd*, and
+in English often FWHM (full width at half maximum). It is not the usual 3 dB beam width of
+an antenna, because the whole hill is only about 3 dB high.
 
 ## 9.2 Setup during the measurement
 
