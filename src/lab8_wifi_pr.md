@@ -851,6 +851,37 @@ real findings it surfaced.
   and others later).
 - `lab8_wifi.md` — pointer to `docs/lab8_testing.md` after the movement-monitor section.
 
+# Radar phase 1: direction to the router through a wall
+
+**Branch:** `feat/lab8-radar-phase1`
+
+### Summary
+Adds the radar phase 1 firmware and analysis tool, the measured result and the
+KK3 report. Direction: 148.4° ± 2.7°, estimated bearing about 145°.
+
+### Docs
+- `src/lab8_radar_phase1.cpp`: reflector sweep, RSSI per angle
+- `tools/radar_analyze.py`: Gaussian fit, FWHM, front-to-back, `--csv`
+- `src/lab8_radar_reflector.md` (+ PDF): results in section 9.1
+- `src/lab8_kk3_design_report.md` (+ PDF): new
+- `src/lab8_kk3_checklist.md`: updated
+- `src/lab8_wifi_pr.md`: this section
+- `.gitignore`: credentials copies, and the future HTTPS certificate
+- `src/lab8_phase1_*.jpg`: five photos of the radar build
+
+### Testing
+- [x] Hardware: 5 turns, router about 3 m away through a wall
+- [X] `git status`: no credentials
+- [X] Anaylsis done report updated
+- [x] `pio run`: `lab8_radar_phase1.cpp` and `lab8_bandwidth.cpp` both build
+- [X] `pio-build` green (CI builds `lab8_bandwidth.cpp`, the active program)
+
+## KK3 report. Direction: 150° ± 15° (9 turns), estimated bearing about 145°.
+
+- `docs/lab8_test_protocol.md`: new, test protocol with results
+- `src/lab8_phase1_*`: photos, video, chart and the two sweep logs
+
+- [x] Hardware: 9 turns, router about 3 m away through a wall
 
 ## Note: AI support
 

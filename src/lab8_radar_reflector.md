@@ -195,7 +195,52 @@ $$P(\theta) = A \cdot e^{-\frac{(\theta - \theta_0)^2}{2\sigma^2}} + C$$
 6. **Log the room:** distance (≈ 3 m), the wall, door open or closed, and
    where people are.
 
-# 9. Dimensions to record after the prototype
+# 9. Prototype dimensions and phase 1 results
+
+## 9.1 Phase 1 results: direction to the router
+
+**The rig found the direction to the router through a wall: 150° ± 15°, against a
+bearing of about 145° estimated with a protractor.** This meets the goal of KK3
+building block 7, direction finding through a wall.
+
+Setup: the router stood in another room, about 3 m away through a wall. The
+underside of the reflector pointed roughly towards the router. Nine complete turns
+were recorded on 2026-12-07 with `lab8_radar_phase1.cpp`, in steps of 10°
+(`lab8_phase1_radar_run1.log`, the last start in the file).
+
+![Signal strength for each reflector angle. The shaded band is the direction found](lab8_phase1_chart_rssi_vs_angle.png)
+
+| Result | Value |
+|---|---|
+| Direction θ₀ (mean of the Gaussian fits, 9 turns) | **150° ± 15°** (95 % confidence) |
+| Direction in single turns | 119° to 180° |
+| Protractor bearing | ≈ 145° (estimate: the router is hidden behind the wall) |
+| Strongest angle (mean of 9 turns) | 150°, −51.7 dBm |
+| Weakest angle (mean of 9 turns) | 320°, −58.7 dBm |
+| Front-to-back ratio (strongest − weakest) | **7.0 dB** |
+| Beam width at half height | About 70° |
+
+- **Uncertainty.** ± 15° comes from how much the direction varies from turn to
+  turn. A fit to the first five turns gave 148.4° ± 2.7°, but that only describes
+  how well one curve fits and not how well the measurement repeats.
+- **One turn is not enough.** The peak is only about 3 dB above the level beside
+  it, and RSSI comes in whole dB. Several turns must be averaged.
+- **No index.** The TMAG5273 was not found at start, so 0° is where the reflector
+  stood at power-on, and lost steps could not be detected.
+- **Second run.** A later run the same evening gave a curve of the same shape,
+  shifted by about 40° (correlation 0.92). Without the index, the two runs have no
+  common zero, so their angles cannot be compared directly
+  (`lab8_phase1_radar_run2.log`).
+- **People disturb the measurement.** The first turn of the second run was filmed
+  from beside the rig and shows no clear peak. Its spread was 1.1 dB, against
+  0.5 dB in the next turn.
+- **Beam width.** The lobe is about half as wide as the rule of thumb in section 2
+  gives (70° · 12.3 / 6.2 ≈ 139°). That rule is meant for apertures larger than λ,
+  so it is only a rough guide here.
+- **Limit.** The router was measured in one position. A second position would
+  show that θ₀ follows the router.
+
+## 9.2 Dimensions to record
 
 | Measurement | Value |
 |---|---|
@@ -205,8 +250,24 @@ $$P(\theta) = A \cdot e^{-\frac{(\theta - \theta_0)^2}{2\sigma^2}} + C$$
 | Smallest clearance antenna → cylinder during a full turn | |
 | Cup cut height / diameter at the cut | |
 | Measured inside diameter of the final cylinder | |
-| Distance and direction to the router | |
+| Distance and direction to the router | ≈ 3 m through a wall; ≈ 145° by protractor (0° = start angle) |
 | Router channel during the reference sweep | |
+
+## 9.3 Photos of the build
+
+![The motor is hot-glued inside a small carton](lab8_phase1_glue_motor_to_paper_box.jpg)
+
+![The motor axle comes up through the carton](lab8_phase1_photo_of_motor_in_box.jpg)
+
+![The cardboard discs and the cup bottom, with slots cut for the flattened axle](lab8_phase1_photo_of_parts_to_build_reflector.jpg)
+
+![The reflector from above: the foil half on the right, the paper half on the left](lab8_phase1_radar_reflector_assembly.jpg)
+
+![The rig in service: the antenna points down into the blue reflector. The index magnet sits on the outside of the cylinder, with the TMAG5273 to the left of it](lab8_phase1_photo_of_rig_in_service.jpg)
+
+**Video:** `lab8_phase1_video_of_rig_working.mp4` (23 s, no sound) shows the first
+turn of the second run. The LCD shows the angle and signal strength, and below them
+the strongest angle so far in that turn.
 
 # 10. Next step: phase 2 – slaves help pinpoint the direction
 

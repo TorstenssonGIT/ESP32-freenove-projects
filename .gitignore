@@ -10,3 +10,6 @@ docs/*.pptx
 __pycache__/
 *.pyc
 .pytest_cache/
+include/wifi_credentials*.h
+!include/wifi_credentials.example.h
+include/lab8_https_cert.h
