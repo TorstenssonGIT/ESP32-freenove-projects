@@ -12,7 +12,7 @@ and which risks remain. It also describes how the protection of Wi-Fi
 credentials evolved during the lab, and what the next level would be.
 
 Scope: the Lab 8 programs (`lab8_wifi_scan.cpp`, `lab8_wifi_connect.cpp`,
-planned web page and printer programs), the credential store
+`lab8_wifi_web_status.cpp`, `lab8_bandwidth.cpp`, and planned printer program), the credential store
 `include/lab8_credentials.h`, the networks they use and the GitHub repository.
 
 # 2. System overview
@@ -286,7 +286,7 @@ Likelihood (L) and impact (I): High / Medium / Low.
 | R4 | Internet check read or altered in transit | L | L | Planned: HTTPS with certificate verification | Open (issue I-1) |
 | R5 | DNS lookups, server name, IPs, MAC, timing visible | H | L | Cannot be hidden in normal networking | Accepted: reveals only which server is contacted |
 | R6 | ESP32 web page (8.5) read on the LAN | M | L | Read-only, shows no secrets | Accepted on own WPA2 network |
-| R7 | Print job (8.6) unencrypted on port 9100 | L | L | Purpose is a readable paper copy; content is broadcast SSIDs; only printer + ESP32 on the WPA2 Wi-Fi Direct network; no credentials in the report (section 9) | Accepted |
+| R7 | Print job (8.7) unencrypted on port 9100 | L | L | Purpose is a readable paper copy; content is broadcast SSIDs; only printer + ESP32 on the WPA2 Wi-Fi Direct network; no credentials in the report (section 9) | Accepted |
 | R8 | Anyone with USB access changes or erases credentials | L | M | Physical access required | Accepted (issue I-4) |
 | R9 | MAC filtering relied on as protection | L | M | Not relied on; MACs are sent in clear and easy to fake | Accepted as extra barrier only |
 | R10 | ESP32 page or device reachable from the internet | L | H | Local network only; no port forwarding; NAT/CGNAT blocks incoming connections (section 10) | Fixed by design |
@@ -298,7 +298,7 @@ Likelihood (L) and impact (I): High / Medium / Low.
 | ID | Issue | Proposed action |
 |---|---|---|
 | I-1 | The internet check uses plain HTTP. | Switch to `https://www.gstatic.com/generate_204` with `WiFiClientSecure` and `setCACert()`; set time with NTP first. |
-| I-2 | The planned web page (8.5) must never expose secrets. | Smoke-test checks that the page and `/api/status` never contain the stored passwords. |
+| I-2 | The web status page (8.5) must never expose secrets. | Implemented and verified: smoke-test asserts that `/` and `/api/status` never contain stored passwords. |
 | I-3 | The print job is unencrypted. | Accept (R7, section 9): the output is meant to be read on paper. Ensure the report never includes credentials. |
 | I-4 | The setup menu has no access control: anyone with a USB cable can overwrite or erase credentials (but not read passwords). | Accept for lab boards; a menu PIN or a physical button held at boot would raise the bar. |
 | I-5 | A credentials copy (`wifi_credentials copy.h`) once appeared untracked and was not covered by `.gitignore`. | Fixed: pattern widened to `include/wifi_credentials*.h`. Lesson: ignore patterns, not single names. |

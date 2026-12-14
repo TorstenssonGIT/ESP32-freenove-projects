@@ -6,11 +6,14 @@ fits a Gaussian lobe P(theta)=A*exp(-(theta-theta0)^2/2sigma^2)+C, and reports
 the direction theta0 (+/- CI), beam width sigma, front-to-back and contrast.
 
 Works for phase 1 (36 angles, median only) and phase 2 (lab8_radar_phase2.cpp:
-24 angles, rssi_mean_dbm, ch_flag, at_rest; log from Serial or /log.txt).
+any angle step, rssi_mean_dbm, ch_flag, at_rest; log from Serial or /log.txt).
+From v8.10.10 the lines carry step_deg, n_target and cycle_ms (the cycle length
+follows from the angle step and beacons per angle); older phase-2 lines are
+6 s cycles.
 Phase 2: uses the beacon MEAN (sub-dB) when present, drops cycles with
 ch_flag=1 or at_rest=0, and wraps theta - theta0 to +-180 deg in the fit.
 
-Usage:  python radar_analyze.py <logfile> [--csv out.csv] [--label LABEL]
+Usage:  python radar_analyze.py <log/csv files, globs or folders ...> [--csv out.csv] [--label LABEL]
                                    [--after "YYYY-MM-DD HH:MM"] [--derotate] [--humidity]
 """
 import sys, re, argparse
@@ -24,21 +27,48 @@ except ImportError:
 PAT = re.compile(r'SWEEP turn=(\d+) angle_deg=(\d+) rssi_dbm=(-?\d+) rssi_spread_db=([\d.]+)')
 
 KV = re.compile(r'(\w+)=(\S+)')
-KCYCLE_S = 6          # phase 2 angle cycle (lab8_wifi_rt_design.md 4.1)
+LEGACY_CYCLE_MS = 6000   # phase-2 lines before v8.10.10 (no cycle_ms=)
 
-def parse(path, label=None, min_cycle=None):
+def expand_paths(items):
+    """Files, globs (also on Windows cmd/PowerShell) and folders (*.csv, *.log, *.txt)."""
+    import glob, os
+    out = []
+    for it in items:
+        if os.path.isdir(it):
+            for ext in ('*.csv', '*.log', '*.txt'):
+                out += sorted(glob.glob(os.path.join(it, ext)))
+        elif any(c in it for c in '*?['):
+            out += sorted(glob.glob(it))
+        else:
+            out.append(it)
+    seen, res = set(), []
+    for f in out:
+        k = os.path.abspath(f)
+        if k not in seen:
+            seen.add(k); res.append(f)
+    return res
+
+def _lines(paths):
+    for path in paths:
+        with open(path, errors='ignore') as fh:
+            yield from fh
+
+def parse(path, label=None, min_ms=None):
     """Return {key: (sweep, angle, value)} and drop counters.
 
-    Phase 2 lines carry cycle=<n> (UTC / 6 s): that number is unique, so it is
-    the key (merged or overlapping downloads count each cycle once) and
-    sweep = cycle // n_angles is an absolute sweep number that survives reboots.
+    Phase 2 lines carry cycle=<n> and cycle_ms (UTC ms / cycle_ms): the cycle start
+    time cycle * cycle_ms (UTC ms) is unique, so it is the key (merged or
+    overlapping downloads count each cycle once), and sweep = cycle // n_angles
+    (n_angles = 360 / step_deg) is an absolute sweep number that survives reboots.
     Phase 1 lines have no cycle: the key is (turn, angle).
     """
     recs, drop = {}, {}
+    meta = {}    # phase-2 key -> (cycle, cycle_ms, step_deg or None, n_target or None)
     extra = {}   # key -> (rh, temp_c, heater, label) when the line has them (v8.10.7+)
     def dropped(why):
         drop[why] = drop.get(why, 0) + 1
-    for line in open(path, errors='ignore'):
+    paths = [path] if isinstance(path, str) else list(path)
+    for line in _lines(paths):
         m = PAT.search(line)
         if not m:
             continue
@@ -55,9 +85,12 @@ def parse(path, label=None, min_cycle=None):
         r = float(kv['rssi_mean_dbm']) if 'rssi_mean_dbm' in kv else int(m.group(3))
         if 'cycle' in kv:
             cyc = int(kv['cycle'])
-            if min_cycle is not None and cyc < min_cycle:
+            cms = int(kv.get('cycle_ms', LEGACY_CYCLE_MS))
+            key, sweep = cyc * cms, None
+            if min_ms is not None and key < min_ms:
                 dropped('before --after'); continue
-            key, sweep = cyc, None
+            meta[key] = (cyc, cms, int(kv['step_deg']) if 'step_deg' in kv else None,
+                         int(kv['n_target']) if 'n_target' in kv else None)
         else:
             key, sweep = (int(m.group(1)), a), int(m.group(1))
         if key in recs and sweep is None:
@@ -66,16 +99,19 @@ def parse(path, label=None, min_cycle=None):
         if 'rh' in kv and kv['rh'] != 'nan':
             extra[key] = (float(kv['rh']), float(kv.get('temp_c', 'nan')),
                           kv.get('heater') == '1', kv.get('label', ''))
-    # absolute sweep number for phase 2 records
-    # angles per turn from the angle step (not from the angles present: some may be missing)
+    # absolute sweep number for phase 2 records: angles per turn from step_deg, or
+    # for older lines from the angle step (gcd; not from the angles present: some
+    # may be missing)
     from math import gcd
     from functools import reduce
-    step = reduce(gcd, {a for (_, a, _) in recs.values()} | {360}) or 360
-    n_angles = 360 // step
+    legacy = {recs[k][1] for k in meta if meta[k][2] is None}
+    legacy_step = reduce(gcd, legacy | {360}) if legacy else 360
     for k, (sw, a, r) in list(recs.items()):
         if sw is None:
-            recs[k] = (k // n_angles, a, r)
+            cyc, cms, st, _ = meta[k]
+            recs[k] = (cyc // (360 // (st or legacy_step)), a, r)
     parse.extra = extra
+    parse.meta = meta
     return recs, drop
 
 def _interp_circ(prof, step, shift):
@@ -151,7 +187,8 @@ def humidity_report(recs, extra, angles, mean):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('log')
+    ap.add_argument('log', nargs='+', help='log/CSV files, globs or folders; merged, '
+                    'each phase-2 cycle counted once (by its start time)')
     ap.add_argument('--csv')
     ap.add_argument('--label', help='only lines with this label= (phase 2)')
     ap.add_argument('--derotate', action='store_true',
@@ -164,30 +201,48 @@ def main():
                     'e.g. "2026-12-13 22:55" (Europe/Stockholm)')
     a = ap.parse_args()
 
-    min_cycle = None
+    min_ms = None
     if a.after:
         from datetime import datetime
         from zoneinfo import ZoneInfo
         t = datetime.strptime(a.after, '%Y-%m-%d %H:%M').replace(tzinfo=ZoneInfo('Europe/Stockholm'))
-        min_cycle = int(t.timestamp()) // KCYCLE_S
+        min_ms = int(t.timestamp()) * 1000
 
-    recs, drop = parse(a.log, a.label, min_cycle)
+    files = expand_paths(a.log)
+    if not files:
+        print("no files match", " ".join(a.log)); return
+    print(f"files: {len(files)}" + (f" ({files[0]} .. {files[-1]})" if len(files) > 1 else f" ({files[0]})"))
+    recs, drop = parse(files, a.label, min_ms)
     if not recs:
         print("no usable SWEEP lines in the log"); return
 
-    # Coverage (phase 2): time span and gaps, from the cycle numbers.
-    cycles = sorted(k for k in recs if isinstance(k, int))
-    if cycles:
+    # Coverage (phase 2): time span and gaps, from the cycle start times (UTC ms).
+    meta = getattr(parse, 'meta', {})
+    starts = sorted(k for k in recs if isinstance(k, int))
+    if starts:
         from datetime import datetime
         from zoneinfo import ZoneInfo
         tz = ZoneInfo('Europe/Stockholm')
-        t0 = datetime.fromtimestamp(cycles[0] * KCYCLE_S, tz)
-        t1 = datetime.fromtimestamp(cycles[-1] * KCYCLE_S, tz)
-        gaps = [(b - a_) for a_, b in zip(cycles, cycles[1:]) if b - a_ > 1]
-        biggest = max(gaps) if gaps else 0
+        t0 = datetime.fromtimestamp(starts[0] / 1000, tz)
+        t1 = datetime.fromtimestamp(starts[-1] / 1000, tz)
+        expected = 1 + sum(max(1, round((b - a_) / meta[a_][1])) for a_, b in zip(starts, starts[1:]))
+        biggest = max((b - a_ for a_, b in zip(starts, starts[1:])), default=0)
         print(f"span : {t0:%Y-%m-%d %H:%M} .. {t1:%Y-%m-%d %H:%M}, "
-              f"{len(cycles)} cycles used of {cycles[-1] - cycles[0] + 1} in the span; "
-              f"largest gap {biggest * KCYCLE_S / 60:.0f} min")
+              f"{len(starts)} cycles used of {expected} in the span; "
+              f"largest gap {biggest / 60000:.1f} min")
+        plans = {}
+        for k in starts:
+            _, cms, st, nt = meta[k]
+            plans[(st, nt, cms)] = plans.get((st, nt, cms), 0) + 1
+        for (st, nt, cms), n in sorted(plans.items(), key=lambda x: -x[1]):
+            st_s = f"{st} deg" if st else "15 deg (pre-v8.10.10)"
+            nt_s = f"{nt} beacons/angle" if nt else "4 s window"
+            turn_s = (360 // st) * cms / 1000 if st else None
+            print(f"plan : {st_s}, {nt_s}, cycle {cms / 1000:.1f} s"
+                  + (f", one turn {turn_s:.1f} s" if turn_s else "") + f"  ({n} cycles)")
+        if len(plans) > 1:
+            print("NOTE: the log mixes several plans; turn-to-turn checks and --derotate assume one "
+                  "(use --after or --label to pick one)")
     for why, n in sorted(drop.items(), key=lambda x: -x[1]):
         print(f"dropped: {n:5d}  {why}")
 
@@ -240,7 +295,13 @@ def main():
     pk = int(np.argmax(mean)); dp = int(np.argmin(mean))
     print(f"peak : {angles[pk]:3d} deg  {mean[pk]:+.2f} dBm")
     print(f"dip  : {angles[dp]:3d} deg  {mean[dp]:+.2f} dBm")
-    print(f"front-to-back (peak-dip): {mean[pk]-mean[dp]:.2f} dB")
+    print(f"peak-to-null (peak - deepest dip): {mean[pk]-mean[dp]:.2f} dB"
+          "   (phase 1's 7.0 dB used this definition: strongest - weakest)")
+    back = (float(angles[pk]) + 180.0) % 360.0
+    xx = np.concatenate([angles - 360, angles, angles + 360]); yy = np.concatenate([mean, mean, mean])
+    p_back = float(np.interp(back, xx, yy))
+    print(f"front-to-back (peak vs peak+180 deg): {mean[pk]-p_back:.2f} dB"
+          f"   (at {back:.0f} deg: {p_back:+.2f} dBm)")
     if a.humidity:
         humidity_report(recs, parse.extra, angles, mean)
 
