@@ -4,7 +4,7 @@
 import csv, collections, matplotlib
 matplotlib.use('Agg'); import matplotlib.pyplot as plt
 
-rows=list(csv.DictReader(open('/home/claude/lab8_bandwidth_log.csv')))
+rows=list(csv.DictReader(open('docs/lab8_bandwidth_log.csv')))
 sizes=sorted({int(r['size']) for r in rows})
 xi={s:i for i,s in enumerate(sizes)}
 def stamp(r):  # "date time" when a real NTP time was logged, else just the date
