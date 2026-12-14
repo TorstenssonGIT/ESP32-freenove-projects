@@ -91,7 +91,7 @@ roles:
 
 | Role | Use |
 |---|---|
-| **Network** | Board A joins as host name `lab8-esp32` and board B as `lab8-echo` (8.6); internet check, NTP time, status page. The credentials are entered once over the Serial setup menu and stored on the board (see "How Wi-Fi credentials work"). |
+| **Network** | Board A joins as host name `lab8-esp32` (192.168.32.50), board B as `lab8-echo` (.51), and board C as `lab8-echo2` (.52); internet check, NTP time, status page. The credentials are entered once over the Serial setup menu and stored on the board (see "How Wi-Fi credentials work"). |
 | **Radio source for the radar** | Its beacons (about ten per second) are the signal the PMWR measures. It stands still, about 3 m away in another room; its direction from board A is measured once with a protractor as the reference. |
 
 The initial scan only lists nearby networks and does not require joining or
@@ -107,8 +107,8 @@ network (`DIRECT-93-HP OfficeJet 8010`), which has no internet access.
 |---|---|---|---|
 | 1 | Scan nearby 2.4 GHz Wi-Fi networks | Show scan status/count on the LCD, then cycle through each SSID (up to 16 characters), RSSI, and channel; list full details and security mode on Serial, clearly identifying open networks. Do not automatically join discovered networks. | Done. 8.1: readable code + credentials template. 8.2: readable SSID on Serial. Board tested: 12 networks (MC888 Pro off), later 19. |
 | 1b | Python smoke-test for the scan | `lab8_wifi_scan_smoke_test.py` reads one scan from Serial and validates counts, SSID, RSSI, channel and auth mode; lists open networks. | Done (8.3): PASS on COM3, 22 networks, 2 open. |
-| 2 | List and classify clients on an authorized network | Use an appropriate, authorized source for the network's client list. Do not attempt to access devices or networks without permission. | Done (manual): the router's client page lists device name, MAC address, IP address, Wi-Fi band and manage/block actions. `lab8-esp32` (192.168.32.2) and `lab8-echo` (192.168.32.6) are listed by host name on 2.4 GHz; no wired clients. Other household devices are not part of the test and are cropped from the screenshot. |
-| 3 | Connect to an internet webpage | Join the configured 2.4 GHz network as host name `lab8-esp32`; report IP, gateway, subnet and DNS on Serial and name + IP on the LCD; check `http://connectivitycheck.gstatic.com/generate_204` (HTTP 204 = internet OK) every 30 s. | Done (8.4): connected as `lab8-esp32` (192.168.32.6, DNS 192.168.32.1), HTTP 204 in ~300 ms; smoke-test PASS on COM3; router off shows "WiFi FAIL" and recovers. 8.4b: credentials moved to NVS (XOR-obfuscated), entered via Serial menu; smoke-test PASS. |
+| 2 | List and classify clients on an authorized network | Use an appropriate, authorized source for the network's client list. Do not attempt to access devices or networks without permission. | Done (manual): the router's client page lists device name, MAC address, IP address, Wi-Fi band and manage/block actions. `lab8-esp32` (192.168.32.2) and `lab8-echo` (192.168.32.6) are listed (early DHCP addresses; later reserved at .50, .51 and .52) by host name on 2.4 GHz; no wired clients. Other household devices are not part of the test and are cropped from the screenshot. |
+| 3 | Connect to an internet webpage | Join the configured 2.4 GHz network as host name `lab8-esp32`; report IP, gateway, subnet and DNS on Serial and name + IP on the LCD; check `http://connectivitycheck.gstatic.com/generate_204` (HTTP 204 = internet OK) every 30 s. | Done (8.4): connected as `lab8-esp32` (192.168.32.6 initially, later reserved at 192.168.32.50; DNS 192.168.32.1), HTTP 204 in ~300 ms; smoke-test PASS on COM3; router off shows "WiFi FAIL" and recovers. 8.4b: credentials moved to NVS (XOR-obfuscated), entered via Serial menu; smoke-test PASS. |
 | 3b | Web status page on the ESP32 | Serve `http://<esp-ip>/` and `http://lab8-esp32.local/` with the latest scan result and connection/internet status (hostname, IP, gateway, subnet, DNS, HTTP result); `/api/status` returns JSON for the Python smoke-test. Feature 6 later adds the LCD text form to this same server. | Done (8.5): page at `http://<ip>/` and `http://lab8-esp32.local/`, JSON at `/api/status`; read-only, local subnet only, SSIDs escaped; connect time / reconnects / uptime and NTP local time shown; web smoke-test, 8.4 smoke-test and router off/on PASS. |
 | 4 | Print a scan report on the HP printer over Wi-Fi | Target printer: HP OfficeJet 8010 series, reached through its Wi-Fi Direct network. The ESP32 scans nearby networks, then sends a plain-text report to port 9100 (JetDirect/raw), ending with a form feed. Each network: SSID as ASCII text and as hex (same as `ssid="…"` and `ssid_hex=` on Serial; non-printable characters as `?` in the text), RSSI, channel, security; open networks marked. | PC test passed: plain text to port 9100 over Wi-Fi Direct printed correctly (no PCL needed). ESP32 firmware planned (8.7). |
 | 5 | Run a Wi-Fi bandwidth test | Use a controlled endpoint and a bounded test; show the result/status on the LCD. | Done (8.6, router mode): one firmware `lab8_bandwidth.cpp`, role set by a jumper (GPIO 42 to GND = echo server B). 100 UDP packets per size 32–1460 B: 0 lost in two runs, median RTT 5.4–8.3 ms, up to 2.7 Mbit/s; A ≈ 0.93 W, B ≈ 0.67 W during a series. Now 3 legs: A measures against both echo servers, B (`lab8-echo`, .51) and C (`lab8-echo2`, .52), one series each (`node=B`/`node=C`). Terminal evidence for all three boards is the combined capture under *Board C*. Each run is NTP-timestamped and the web page shows one graph per packet size (throughput + RTT over the last 20 runs). Direct mode planned. **8.7 performance test added:** windowed UDP burst (`w`, v8.7.0) measures the ESP's real throughput/loss/jitter — ESP ~11 Mbit/s vs link ~40–48 Mbit/s (iperf3); the `r` 3 Mbit/s is a stop-and-wait artefact, not the link. See the performance section below. |
@@ -413,8 +413,8 @@ from jumpers read at start-up:
 | Board | GPIO 42 to GND | GPIO 41 to GND | Role | Host name | Planned address |
 |---|---|---|---|---|---|
 | A | – | – | Controller: bandwidth test, movement monitor, web page, LCD | `lab8-esp32` | 192.168.32.50 |
-| B | ✓ | – | Echo server, PIR, INA226 | `lab8-echo` | 192.168.32.51 |
-| C | ✓ | ✓ | Second echo server | `lab8-echo2` | 192.168.32.52 |
+| B | ✓ | – | Echo server, PIR | `lab8-echo` | 192.168.32.51 |
+| C | ✓ | ✓ | Second echo server, INA226 (since v8.7.1) | `lab8-echo2` | 192.168.32.52 |
 
 - Without the GPIO 41 jumper, C would call itself `lab8-echo` like B, and the
   router would see two boards with the same name.
@@ -439,7 +439,7 @@ reached by their mDNS names (`lab8-esp32.local`, `lab8-echo.local`,
 `lab8-echo2.local`) or their reserved addresses. A's fallback address for B is now
 .51.
 
-![Router client list: lab8-esp32 on .50, lab8-echo on .51, lab8-echo2 on .52 (all 2.4 GHz); MAC addresses hidden](lab8_screenshot_router_three_boards_reserved.png)
+![All three boards connected to the router (2026-11-24, v8.6.5): board A's page shows the live links A, B and C, and the bandwidth test (r) runs against both echo servers B and C for every packet size](lab8_screenshot_three_boards_web_page.png)
 
 **All three boards together (2026-11-24):**
 

@@ -29,7 +29,7 @@ I = inspection (code, files or documentation).
 |----|--------------|
 | Controller | Board A: Freenove ESP32-S3 (N8R8, 8 MB flash), host name `lab8-esp32`, with LCD and LED. Runs the Lab 8 programs and the bandwidth test. |
 | Echo server | Board B: Freenove ESP32-S3 (N16R8, 16 MB flash), host name `lab8-echo`. Bandwidth Test Echo Server. |
-| Board C | Freenove ESP32-S3 (from the 2-pack), host name `lab8-echo2`; second radar slave (phase 2), planned. |
+| Board C | Freenove ESP32-S3 (from the 2-pack), host name `lab8-echo2`; second echo server with the INA226 power monitor (since v8.7.1); second radar slave in phase 2. |
 | Router | ZTE MC888 5G internet router; 2.4 GHz network, WPA2, `192.168.32.0/24`. |
 | Printer | HP OfficeJet 8010, reached through its own Wi-Fi Direct network. |
 | NVS | Non-volatile storage in the ESP32's flash, used for credentials. |
@@ -69,7 +69,7 @@ I = inspection (code, files or documentation).
 | FR-CONN-1 | The controller shall join the configured 2.4 GHz network as host name `lab8-esp32`. | M | T | Verified |
 | FR-CONN-2 | Serial shall report IP, gateway, subnet, DNS, RSSI and channel; the LCD shall show host name and IP. | M | T | Verified |
 | FR-CONN-3 | Internet access shall be checked every 30 s against `http://connectivitycheck.gstatic.com/generate_204`; HTTP 204 = OK. | M | T | Verified |
-| FR-CONN-4 | A lost connection shall be detected and re-established automatically; the LCD shall show the failure reason meanwhile. | M | M | Verified |
+| FR-CONN-4 | A lost connection shall be detected and re-established automatically; the LCD shall show the failure reason meanwhile. | M | M | Verified (router off/on recovery F-3; wrong-password display R-3 pending) |
 
 ## 4.3 Credentials (8.4b)
 
@@ -191,10 +191,10 @@ I = inspection (code, files or documentation).
 |---|---------|--------|-------|
 | 8.1–8.3 | FR-SCAN-1…4, HW-1 | `lab8_wifi_scan_smoke_test.py` | Verified (PASS, 22 networks) |
 | 8.4 | FR-CONN-1…4, NFR-NET-2 | `lab8_wifi_connect_smoke_test.py` | Verified (PASS) |
-| 8.4b | FR-CRED-1…4, SEC-1…3 | 8.4 smoke-test + manual menu tests | Verified (erase not tested) |
+| 8.4b | FR-CRED-1…4, SEC-1…3 | 8.4 smoke-test + manual menu tests | Verified (erase test R-2 in `docs/lab8_test_protocol.md` pending) |
 | 8.5 | FR-WEB-1…5, NFR-RT-1, NFR-CLK-1, SEC-4…6 | `lab8_wifi_web_status_smoke_test.py`, 8.4 smoke-test, router off/on | Verified (PASS) |
 | Sensor test | HW-4, HW-8 | `lab8_sensor_test.cpp` (Serial and LCD) | Verified (HS3003 and DHT11 within 0.54 °C / 0.9 % RH) |
-| Motor and sensor test | HW-3, HW-4, HW-7…10 | `lab8_motor_and_sensor_test.cpp` | Verified (motor, index, three hygrometers, INA226) |
+| Motor and sensor test | HW-3, HW-4, HW-7…10 | `lab8_motor_and_sensor_test.cpp` | Verified (motor, index, three hygrometers in room air H-3, INA226; SHT31-D heater and steam recovery HW-8/HW-9 deferred to Phase 2) |
 | 8.5b | FR-WEB-6…7 (superseded by FR-WEB-6b…7b), NFR-MEM-1 | web smoke-test (extended); FR-WEB-6b…7b: movement monitor page | FR-WEB-6b…7b Verified (`lab8_screenshot_move_three_links.png`); NFR-MEM-1 Planned |
 | 8.6 | FR-BW-1…7, NFR-RT-2…3, HW-2…3, HW-6, SEC-7 | bandwidth smoke-test | Router mode verified 2026-11-22 (`lab8_bandwidth.cpp`, role jumper GPIO 42); HW-6 Verified for boards A, B and C (not applicable to board D: motor current on the same supply); direct mode (FR-BW-5) remains Planned |
 | 8.6b | FR-HUM-1…3, HW-4, HW-8, HW-9 | CSV log + graphs | Planned. Phase 2 has no DHT11: the recovery check uses the SHT31-D's own reading (HW-8b in `lab8_phase2_requirements.md`) |
@@ -202,7 +202,7 @@ I = inspection (code, files or documentation).
 | 8.7 | FR-PRINT-1…3 | manual (printout) | Planned |
 | 8.5b data and graphs | FR-DATA-1…6, NFR-RT-4…9 | collector loss/damage test; RT jitter and offset logs | Planned |
 | Feature 2 | FR-CLIENT-1 | manual check of the router's client list | Verified 2026-11-22 |
-| Movement monitor | FR-RADAR-4 (first part), HW-11 | `MOVE` lines: still, walk across A's leg, walk across B's leg | First result 2026-11-22 |
+| Movement monitor | FR-RADAR-4 (first part), HW-11 | `MOVE` lines: still, walk across A's leg, walk across B's leg | First result 2026-11-22 (`docs/lab8_test_protocol.md`, S-4–S-7) |
 | Radar phase 1 | FR-RADAR-1…3, FR-RADAR-6, HW-7 | `lab8_radar_phase1.cpp`; `docs/lab8_test_protocol.md`, S-8 and S-9 | Direction found; index and self-calibration remain |
 | Feature 6, radar phase 2b | FR-LCD-1, FR-RADAR-5, SEC-8 | to be defined | Planned |
 
