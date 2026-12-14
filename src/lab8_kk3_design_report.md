@@ -1,7 +1,7 @@
 ---
 title: "Lab 8 – Wi-Fi on the ESP32-S3: Design report (KK3)"
 author: "Johan Torstensson"
-date: "2026-12-08"
+date: "2026-12-14"
 ---
 
 # 0. About this report
@@ -9,6 +9,7 @@ date: "2026-12-08"
 KK3 completes the Lab 8 project. This report gives the results and links to the
 documents that hold the details. The concept, requirements and first rig are
 described in the KK2 report.
+However the project is still alive and several items not completed in time for the KK3 will continue...
 
 | Document | Content |
 |-----------------------------------|-----------------------------------------------------------------|
@@ -46,13 +47,14 @@ radio source that the system listens to.
 | B, `lab8-echo` | Echo node with PIR |
 | C, `lab8-echo2` | Echo node with power measurement |
 
+Firmware: v8.9.1 (KK3 baseline); radar phase 2 continues from v8.10.8
 All three run the same firmware, `lab8_bandwidth.cpp`, and jumpers select the
 role. The radar sweep (`lab8_radar_phase1.cpp`) and the energy timing
 (`lab8_energy_timing.cpp`) have their own firmware.
 
 ![The three boards with the LCD and the power measurement on board C](lab8_ina226_photo_of_all_rigs.jpg)
 
-# 3. Radar phase 1: direction to the router
+# 3.1 Radar phase 1: direction to the router
 
 A half-cylinder of paper and foil turns around board A's antenna while the board
 records the router's signal strength at each angle. A Gaussian fitted to the
@@ -76,6 +78,32 @@ second position would show that the result follows the router.
 ![The radar rig: the antenna points down into the rotating reflector](lab8_phase1_photo_of_rig_in_service.jpg)
 
 Details: `lab8_radar_reflector.md`, section 9.
+
+# 3.2 Phase 2: rev F reflector (preliminary)
+
+A curved aluminium coated reflector on a 3D-printed turntable turns around board D, an ESP32-S Reverse TFT Feather ABX00092 was used (a new "env:radar_phase2" had to be set-up), which logs every router beacon at 24 angles 15° apart. 
+The router stood on the kitchen table, approx 10 m from the router
+
+| Result | Value |
+|---|---|
+| Peak direction | (69 turns)	45°, relative to the start position |
+Peak-to-null | 12.7 dB (phase 1: 7.0 dB) |
+Front-to-back | (45° vs 225°) 4.3 dB |
+Turn-to-turn correlation | 0.86 |
+
+
+The reflector nearly doubles the front-to-back ratio (in dB) and gives a pattern that repeats from turn to turn.  
+The TMAG index board failed, so the rig runs open loop and angles count from the start position.
+An overnight run showed a drift of about 4° per turn, which the analysis corrects. 
+With a new TMAG, P2-1 (index calibration) and P2-2 (θ₀ follows the router) remain, followed by the steam test with the SHT31-D.
+
+![Phase 2 rig: rev F reflector on the 3D-printed turntable, board D and power bank](lab8_phase2_photo_of_3D_printed_rig.jpg)
+![TFT on board D: average (blue), current sweep (orange) and θ0 (red)](lab8_phase2_photo_of_tft_display.jpg)
+![raw beacon CSVs in data/wifi_radar/, analysed with tools/radar_analyze.py](lab8_phase2_chart_rssi_vs_angle)
+![Webserver "Wi-Fi radar, phase 2 (board A, v8.10.8)", 192.168.32.3](lab8_phase2_screenshot_of_radar_web_page)
+
+
+Details: lab8_radar_phase2.md and the CSV logs(docs/data/radar_phase2/) note only for this example normal logs are not in git.
 
 # 4. Movement detection
 
@@ -183,8 +211,9 @@ radar did not find its index sensor at start. And the battery node was awake thr
 longer than assumed, which led to the improvement in section 6.
 
 At start, each board reports its version, role, power monitor and Wi-Fi status on
-Serial, so wiring faults show before a test begins. For deeper faults, the
-ESP32-S3 can be debugged with breakpoints over USB. Static analysis ended with no
+Serial, so wiring faults show before a test begins. For deeper faults, a guide
+for debugging the ESP32-S3 with breakpoints over its built-in USB-JTAG is prepared
+(`docs/lab8_jtag_debugging.md`); it has not yet been run on the rig. Static analysis ended with no
 findings in the project's own code.
 
 Details: `docs/lab8_testing.md`, `docs/lab8_test_protocol.md`,
@@ -232,15 +261,21 @@ Details: `lab8_kk3_energy.md`, section 9.
    radio gives a one-second response and about three days on a power bank.
 6. **Measure before optimising.** The first improvement of the battery node saved
    nothing; the second, based on the measured times, nearly doubled the runtime.
+7. **3D printer radar reflector improvs performance and accuracy.** 
+   Test was performed with v8.10.8.   
 
 # 12. Future work
 
-- Radar phase 2: a larger reflector for a narrower beam, and boards B and C to
-  locate a movement.
 - Get the index sensor working in the radar, and measure the router in a second
   position.
 - Move the web server to its own task.
+- complete the remaining tests
+- implement a full library of small blocks/modules with exemples and corresponding tests
 - Run the hardware tests automatically on a dedicated test server.
+- Run the monitor through the r-test with rate-aware
+  statistics as a high-rate active-sensing probe (`lab8_wifi_rt_design.md` §8.2)
+- move the web   server and sampler off `loopTask` onto their own task so the page stays responsive
+  during the blocking `r`/`w` test (removes the shaded freeze).
 
 **AI Assistance:** This project was developed with assistance from Claude
 (Anthropic), which supported coding, documentation and diagram creation.

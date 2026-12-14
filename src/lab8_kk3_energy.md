@@ -134,7 +134,7 @@ using $P = 5\,\text{V} \times I_{5\text{V}}$ and $I_{5\text{V}} \approx I_{3.3\t
 |-----------------------------------|---------|---------------------|
 | Radio always on | 0.55 W | **~67 h (≈ 3 days)** |
 | Modem‑sleep | 0.20 W | **~185 h (≈ 8 days)** |
-| Deep‑sleep, wake every 60 s | 0.016 W | **~2400 h (≈ 100 days)** |
+| Deep‑sleep, wake every 60 s | 0.0155 W | **~2400 h (99 days)** |
 
 Same hardware, same battery — about **35× longer** runtime from duty cycling alone. The cost
 is latency and missed events: a node that sleeps 58 s of every 60 cannot detect
@@ -431,7 +431,7 @@ consumption and production — reusable kits, the card/foil reflector, no e-wast
   backlight (14 mA) and the motor (164 mA, only on sweeps) are the only other large
   loads.
 - **Duty cycling is the big lever** — from always‑on (~3 days) to waking once a minute
-  (~100 days) on the same battery — but it trades away responsiveness, which is why the
+  (99 days) on the same battery — but it trades away responsiveness, which is why the
   always‑awake monitor stays mains‑powered.
 - **Measure the times.** The node was awake for 3.2 s per cycle, not the assumed 1 s. Most
   of it was spent waiting for an IP address, and remembering the address cut the average

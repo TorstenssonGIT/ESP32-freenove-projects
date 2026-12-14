@@ -1,7 +1,7 @@
 ---
 title: "Lab 8 - Test strategy and plan (KK3 Testplanering)"
 author: "Johan Torstensson"
-date: "2026-12-05"
+date: "2026-12-05 (phase 2 status 2026-12-14)"
 ---
 
 # 1. Purpose
@@ -159,42 +159,18 @@ PR / weekly cron ─► Jenkins server (HIL-server, ThinkCentre)
 For GitHub PRs, Jenkins reports the result as a commit status; for weekly runs it just
 records to its own history. HTTP tests reach each DUT over the shared 5G-router subnet.
 
-## 6.4 Setup steps (for when it is built)
+## 6.4 Setup (summary)
 
-**OS and access**
-- Ubuntu Server LTS (no desktop); enable OpenSSH; DHCP reservation, hostname `hil-server`.
-- A dedicated, non-admin user for the Jenkins/agent processes (least privilege).
+- **Server:** headless Ubuntu Server LTS, SSH, DHCP reservation `hil-server`; Jenkins
+  and the agent run as a dedicated non-admin user.
+- **Jobs:** one PR-triggered job (GitHub webhook) and one scheduled job (weekly cron).
+- **Serial access:** each DUT gets a stable device name (e.g. `/dev/esp-nodeC`), so a
+  job never depends on USB plug order; one DUT = one executor.
+- **Pipeline per DUT:** build and flash with PlatformIO, then run `pytest
+  tests/smoke-tests` with `ESP_PORT` set to that DUT.
 
-**Jenkins**
-- Install Jenkins (LTS) + Java; reach the UI on `http://hil-server:8080`.
-- Create the HIL pipeline job(s): a PR-triggered job (GitHub webhook) and a scheduled
-  job (cron, e.g. weekly `H H * * 1`).
-
-**Serial access (stability matters)** - node C appears as `/dev/ttyACM0` (native USB)
-or `/dev/ttyUSB0` (UART bridge). Grant access without root and pin a stable name:
-```bash
-sudo usermod -aG dialout <jenkins-user>     # re-login after
-# find ids: udevadm info -a /dev/ttyACM0 | grep -E 'serial|idVendor'
-echo 'SUBSYSTEM=="tty", ATTRS{idVendor}=="303a", ATTRS{serial}=="XX:XX:XX", SYMLINK+="esp-nodeC"' \
-  | sudo tee /etc/udev/rules.d/99-esp.rules
-sudo udevadm control --reload && sudo udevadm trigger
-```
-Node C is then always `/dev/esp-nodeC`, regardless of plug order. Each further DUT gets
-its own stable symlink (`esp-nodeX`, `rpi-...`).
-
-**Toolchain (on the agent)**
-```bash
-sudo apt update && sudo apt install -y python3 python3-venv python3-pip git
-python3 -m venv ~/pio-venv && source ~/pio-venv/bin/activate
-pip install platformio pytest pyserial pytest-timeout
-```
-
-**Pipeline step (per DUT)**
-```bash
-source ~/pio-venv/bin/activate
-pio run -e esp32-s3-devkitc-1 -t upload --upload-port /dev/esp-nodeC
-ESP_PORT=/dev/esp-nodeC pytest tests/smoke-tests
-```
+The step-by-step installation (packages, udev rule, permissions, commands) is in
+[`lab8_jenkins_setup.md`](lab8_jenkins_setup.md).
 
 ## 6.5 Must-haves to do it right
 
@@ -209,8 +185,8 @@ ESP_PORT=/dev/esp-nodeC pytest tests/smoke-tests
 
 ## 6.6 First milestone
 
-Get the *chain* green before writing many tests: Ubuntu + Jenkins + dialout + udev
-symlink + one trivial smoke test on node C ("INA226 answers at 0x44"). Once a job shows
+Get the *chain* green before writing many tests: server + Jenkins + stable serial
+access + one trivial smoke test on node C ("INA226 answers at 0x44"). Once a job shows
 that HIL check pass on real hardware, add scheduled runs and further DUTs.
 
 # 7. Test frameworks and tools (planned expansion)
@@ -255,3 +231,40 @@ Notes:
   runner sees only what it can execute.
 - **HIL on its own server:** real-hardware regression runs on the Jenkins HIL-server,
   on a schedule and with history, separate from the fast cloud gate.
+
+# 9. Phase 2 tests and status (2026-12-14)
+
+Phase 2 (board D on the 3D-printed rig rev F) is tested mostly in the **manual
+hardware / rig** layer: the board runs on a power bank on a turning plate, so it has
+no serial port during a run. Its results come from the web page, the TFT and the raw
+CSV files, which `tools/fetch_raw.py` downloads and `tools/radar_analyze.py`
+analyses on the PC. Requirement IDs refer to
+[`../src/lab8_phase2_requirements.md`](../src/lab8_phase2_requirements.md), the single
+requirement list; the test table with steps and expected results is in
+[`../src/lab8_phase2.md`](../src/lab8_phase2.md) section 4.3.
+
+| Test | Requirements | Layer | Result | Evidence |
+|------|--------------|-------|--------|----------|
+| P2-1 | FR-RADAR-6b, HW-7b | Manual rig | NOT RUN | No working TMAG5273 yet (the A2 board is being replaced) |
+| P2-2 | FR-RADAR-1b, FR-RADAR-2b | Manual rig | NOT RUN | Router in a second position not measured yet |
+| P2-3 | FR-HUM-1…3, HW-8b, HW-9b | Manual rig | NOT RUN | Steam test; no DHT11 in the set-up, the SHT31-D's own reading is the recovery reference |
+| P2-4 | SEC-8 | Smoke/HIL (Playwright) | NOT RUN | `test_web_https_e2e.py` against board A |
+| P2-5 | FR-BW-5 | Manual | NOT RUN | Direct mode |
+| P2-6 | FR-RADAR-1b, NFR-RT-4b, NFR-RT-7 | Manual rig | NOT RUN | Needs firmware v8.10.10 (5° steps, 5 beacons, 1.8 s cycle) |
+| P2-7 | FR-RADAR-7, FR-RADAR-9 | Manual rig | **PASS** 2026-12-14 | Web page with 296 turns averaged; TFT polar plot and θ₀ |
+| P2-8 | FR-RADAR-8 | Manual rig | NOT RUN | All `/control` buttons on battery |
+| P2-9 | FR-DATA-7, FR-DATA-8 | Manual + PC tool | **PASS** 2026-12-14 | 21 CSV files (12:23–15:47) merged in one `radar_analyze.py` run: 69 turns, 12.66 dB peak-to-null; logs in `docs/data` |
+
+Verified on 2026-12-14 without a separate P2 test (evidence in the requirements doc):
+
+- **FR-REFL-1b, FR-REFL-2b** (replace FR-REFL-1/2): reflector pattern over 360° in 15°
+  steps on the rig, web page screenshot `lab8_phase2_screenshot_of_radar_web_page.png`.
+- **NFR-RT-7:** start jitter ≤ 13 µs for 99 % of 1531 cycles (night log).
+- **FR-WEB-6b, FR-WEB-7b** (replace FR-WEB-6/7): board A's movement monitor page and
+  `/api/move` (`lab8_screenshot_move_three_links.png`).
+- **HW-6:** verified for boards A, B and C (`lab8_wifi_requirements.md`); not
+  applicable to board D.
+
+Candidates for automation (not yet written): unit tests for `radar_analyze.py`
+(parsing, multi-file merge, fit on a synthetic log) in `tests/unit-tests/`, and a
+smoke test for board D's `/api/radar` and `/files` in `tests/smoke-tests/`.

@@ -14,3 +14,4 @@ __pycache__/
 include/wifi_credentials*.h
 !include/wifi_credentials.example.h
 include/lab8_https_cert.h
+desktop.ini

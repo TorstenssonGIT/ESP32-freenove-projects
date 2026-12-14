@@ -48,7 +48,7 @@ I = inspection (code, files or documentation).
 | HW-10 | TMAG5273 | 3D Hall-effect magnetic sensor board (I2C, Qwiic), with Ø5×3 mm magnet | A TMAG5273 3D Hall sensor (0x35) on the same bus shall detect the reflector's index magnet. | C | M | Verified (background 0.04 mT, magnet up to 80 mT per axis) |
 | HW-11 | HC-SR501 PIR | Passive infrared (PIR) motion sensor | Board B shall have an HC-SR501 PIR sensor (VCC 5 V, OUT GPIO 14, jumper on H, shortest hold time) as ground truth for movement; readings shall be ignored for 60 s after power-on. | C | M | Verified: OUT switches 1 on movement, 0 about 1 s after (Tx and Sx fully anticlockwise); reported to A in every `MEAS` answer |
 | HW-5 | ESP32-S3 (all boards) | Freenove ESP32-S3 WROOM development boards (A: N8R8, B: N16R8, C) | GPIO 19/20 (native USB), the boot pins (0, 3, 45, 46) and the pins used by flash and PSRAM shall not be used for wiring. | M | I | Verified |
-| HW-6 | USB power cable | USB cable that powers the measured board | During power measurement the measured cable shall be the board's only power source. | M | M | Planned |
+| HW-6 | USB power cable | USB cable that powers the measured board | During power measurement the measured cable shall be the board's only power source. | M | M | Verified for board A, B and C |
 | HW-7 | 28BYJ-48 + ULN2003, reflector | 5 V stepper motor with Darlington driver board; foil-and-paper half-cylinder | The radar shall use a 28BYJ-48 stepper motor with ULN2003 driver (IN1–IN4 on GPIO 4–7, camera unplugged; 5 V from its own USB-C power cable, not through the INA226; shared GND) turning a cylindrical reflector (Ø 6.2 cm, foil on 180°, ≥ 6 cm high) around the antenna; see `lab8_radar_reflector.md`. | C | M | Verified: motor 4076 half steps, 12.2 s per turn, own supply (dip 0.03 V); reflector used 2026-12-07. Deviation: the camera was plugged in |
 
 # 4. Functional requirements
@@ -89,8 +89,10 @@ I = inspection (code, files or documentation).
 | FR-WEB-3 | Nearby networks shall be scanned every 60 s in the background without disconnecting. | M | T | Verified |
 | FR-WEB-4 | Connect time, connect attempts, reconnections and uptime shall be measured and shown. | M | T | Verified |
 | FR-WEB-5 | The clock shall be set by NTP with Swedish time (CET/CEST) and shown on the page and in JSON. | M | T | Verified |
-| FR-WEB-6 | The page shall draw graphs (inline SVG, no JavaScript) of RSSI and internet response time for the last hour (ring buffer). | S | T | Planned (8.5b) |
-| FR-WEB-7 | `GET /api/history` shall return the graph data as JSON. | S | T | Planned (8.5b) |
+| FR-WEB-6 | The page shall draw graphs (inline SVG, no JavaScript) of RSSI and internet response time for the last hour (ring buffer). | S | T | Superseded by FR-WEB-6b (2026-12-14) |
+| FR-WEB-7 | `GET /api/history` shall return the graph data as JSON. | S | T | Superseded by FR-WEB-7b (2026-12-14) |
+| FR-WEB-6b | Board A's page shall draw graphs of the router RSSI of boards A, B and C (and their spread) for the last 3 minutes (ring buffer of 180 × 1 s), drawn in the browser with JavaScript (`/app.js`). The 1-hour inline-SVG version and the internet response-time graph of FR-WEB-6 are not done. | S | T | Verified (movement monitor, `lab8_screenshot_move_three_links.png`) |
+| FR-WEB-7b | `GET /api/move` shall return the RSSI history of FR-WEB-6b as JSON, and `GET /api/bw` the bandwidth runs. (`/api/history` and response time of FR-WEB-7 are not done.) | S | T | Verified (movement monitor, `lab8_screenshot_move_three_links.png`) |
 
 ## 4.5 Bandwidth and latency test (8.6)
 
@@ -111,8 +113,8 @@ I = inspection (code, files or documentation).
 | FR-HUM-1 | In direct mode, the controller shall log temperature and humidity from both sensors (SHT31-D at the radio path and steam, DHT11 in the room, HS3003 in the box), RSSI, latency, losses and throughput as CSV on Serial. | S | T | Planned |
 | FR-HUM-2 | The experiment shall cover: free path, thermos with cold water, 40, 60, 80 and 100 °C, and free path again; 3 repeats each, with the thermos beside the path. The next condition shall start only when the SHT31-D has recovered (HW-8), using its heater. | S | M | Planned |
 | FR-HUM-3 | The radio path shall be at least the first Fresnel radius plus 5 cm above the thermos opening (≈ 86 cm at 1 m between the boards). | S | M | Planned |
-| FR-REFL-1 | With a reflector behind the controller's antenna, the test shall run at every 15° from 0° to 180° in direct mode. | C | M | Planned |
-| FR-REFL-2 | The results shall be shown as a polar chart (RSSI and gain in dB per angle). | C | T | Planned |
+| FR-REFL-1 | With a reflector behind the controller's antenna, the test shall run at every 15° from 0° to 180° in direct mode. | C | M | Superseded by FR-REFL-1b (`lab8_phase2_requirements.md`, Verified 2026-12-14) |
+| FR-REFL-2 | The results shall be shown as a polar chart (RSSI and gain in dB per angle). | C | T | Superseded by FR-REFL-2b (`lab8_phase2_requirements.md`, Verified 2026-12-14) |
 
 ## 4.7 Measurement data and history (8.5b)
 
@@ -193,10 +195,10 @@ I = inspection (code, files or documentation).
 | 8.5 | FR-WEB-1…5, NFR-RT-1, NFR-CLK-1, SEC-4…6 | `lab8_wifi_web_status_smoke_test.py`, 8.4 smoke-test, router off/on | Verified (PASS) |
 | Sensor test | HW-4, HW-8 | `lab8_sensor_test.cpp` (Serial and LCD) | Verified (HS3003 and DHT11 within 0.54 °C / 0.9 % RH) |
 | Motor and sensor test | HW-3, HW-4, HW-7…10 | `lab8_motor_and_sensor_test.cpp` | Verified (motor, index, three hygrometers, INA226) |
-| 8.5b | FR-WEB-6…7, NFR-MEM-1 | web smoke-test (extended) | Planned |
-| 8.6 | FR-BW-1…7, NFR-RT-2…3, HW-2…3, HW-6, SEC-7 | bandwidth smoke-test | Router mode verified 2026-11-22 (`lab8_bandwidth.cpp`, role jumper GPIO 42) |
-| 8.6b | FR-HUM-1…3, HW-4, HW-8, HW-9 | CSV log + graphs | Planned |
-| 8.6c | FR-REFL-1…2 | polar chart | Planned |
+| 8.5b | FR-WEB-6…7 (superseded by FR-WEB-6b…7b), NFR-MEM-1 | web smoke-test (extended); FR-WEB-6b…7b: movement monitor page | FR-WEB-6b…7b Verified (`lab8_screenshot_move_three_links.png`); NFR-MEM-1 Planned |
+| 8.6 | FR-BW-1…7, NFR-RT-2…3, HW-2…3, HW-6, SEC-7 | bandwidth smoke-test | Router mode verified 2026-11-22 (`lab8_bandwidth.cpp`, role jumper GPIO 42); HW-6 Verified for boards A, B and C (not applicable to board D: motor current on the same supply); direct mode (FR-BW-5) remains Planned |
+| 8.6b | FR-HUM-1…3, HW-4, HW-8, HW-9 | CSV log + graphs | Planned. Phase 2 has no DHT11: the recovery check uses the SHT31-D's own reading (HW-8b in `lab8_phase2_requirements.md`) |
+| 8.6c | FR-REFL-1…2 (superseded by FR-REFL-1b…2b in `lab8_phase2_requirements.md`) | polar chart | FR-REFL-1b…2b Verified 2026-12-14 (phase 2 run, 360° in 15° steps; web page screenshot `lab8_phase2_screenshot_of_radar_web_page.png`) |
 | 8.7 | FR-PRINT-1…3 | manual (printout) | Planned |
 | 8.5b data and graphs | FR-DATA-1…6, NFR-RT-4…9 | collector loss/damage test; RT jitter and offset logs | Planned |
 | Feature 2 | FR-CLIENT-1 | manual check of the router's client list | Verified 2026-11-22 |
