@@ -81,13 +81,13 @@ Details: `lab8_radar_reflector.md`, section 9.
 
 # 3.2 Phase 2: rev F reflector (preliminary)
 
-A curved aluminium coated reflector on a 3D-printed turntable turns around board D, an ESP32-S Reverse TFT Feather ABX00092 was used (a new "env:radar_phase2" had to be set-up), which logs every router beacon at 24 angles 15° apart. 
-The router stood on the kitchen table, approx 10 m from the router
+A curved aluminium coated reflector on a 3D-printed turntable turns around board D, an Adafruit ESP32-S3 Reverse TFT Feather (5691) was used (a new "env:radar_phase2" had to be set-up), which logs every router beacon at 24 angles 15° apart. 
+The router stood on the kitchen table, approx 10 m from board D
 
 | Result | Value |
 |---|---|
-| Peak direction | (69 turns)	45°, relative to the start position |
-Peak-to-null | 12.7 dB (phase 1: 7.0 dB) |
+| Peak direction (69 turns) | 45°, relative to the start position |
+| Peak-to-null | 12.7 dB (phase 1: 7.0 dB) |
 Front-to-back | (45° vs 225°) 4.3 dB |
 Turn-to-turn correlation | 0.86 |
 
@@ -99,11 +99,11 @@ With a new TMAG, P2-1 (index calibration) and P2-2 (θ₀ follows the router) re
 
 ![Phase 2 rig: rev F reflector on the 3D-printed turntable, board D and power bank](lab8_phase2_photo_of_3D_printed_rig.jpg)
 ![TFT on board D: average (blue), current sweep (orange) and θ0 (red)](lab8_phase2_photo_of_tft_display.jpg)
-![raw beacon CSVs in data/wifi_radar/, analysed with tools/radar_analyze.py](lab8_phase2_chart_rssi_vs_angle)
-![Webserver "Wi-Fi radar, phase 2 (board A, v8.10.8)", 192.168.32.3](lab8_phase2_screenshot_of_radar_web_page)
+![raw beacon CSVs in data/wifi_radar/, analysed with tools/radar_analyze.py](lab8_phase2_chart_rssi_vs_angle.png)
+![Webserver "Wi-Fi radar, phase 2 (board A, v8.10.8)", 192.168.32.3](lab8_phase2_screenshot_of_radar_web_page.png)
 
 
-Details: lab8_radar_phase2.md and the CSV logs(docs/data/radar_phase2/) note only for this example normal logs are not in git.
+Details: `lab8_phase2.md` and the CSV logs(docs/data/radar_phase2/) note only for this example normal logs are not in git.
 
 # 4. Movement detection
 

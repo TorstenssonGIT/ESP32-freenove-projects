@@ -174,9 +174,10 @@ The step-by-step installation (packages, udev rule, permissions, commands) is in
 
 ## 6.5 Must-haves to do it right
 
-- **Security:** Jenkins executes pipeline code on your machine. On a public repo, fork
-  PRs could run arbitrary code - keep the repo private, restrict who can trigger HIL
-  jobs, and keep Jenkins patched.
+- **Security:** Jenkins executes pipeline code on your machine. Because the repository is public
+  (TorstenssonGIT/ESP32-freenove-projects), restrict Jenkins HIL triggers to approved
+  branches/maintainers (never untrusted fork PRs), keep secrets out of git, and keep
+  Jenkins patched.
 - **Isolation:** dedicated non-admin user; nothing else of value on the box.
 - **Recovery:** a hung test must time out and reset the board (DTR/RTS, or a
   USB-switched power cycle), not block the agent. Use `pytest-timeout`.
