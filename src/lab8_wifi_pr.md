@@ -897,7 +897,102 @@ by 47 %. Completes the KK3 documents.
 ### Testing
 - [x] Hardware: normal and fast mode on boards B and C, static mode on board B
 - [x] `git status`: no credentials
-- [ ] `pio-build` green
+- [X] `pio-build` green
+
+# Radar phase 2: board A firmware for the rev F rig (v8.10.8)
+
+**Branch:** `feature/radar-phase2-revf-firmware`
+
+## Summary
+This adds new firmware for board A on the 3D-printed rotating rig (rev F) with the Adafruit ESP32-S3 Reverse TFT Feather (5691).
+It implements FR-RADAR-1, -2, -3 and -6 and NFR-RT-4 and -9 from `lab8_phase2.md`. No KK2 or KK3 documents are touched.
+
+## Changes
+- **`src/lab8_radar_phase2.cpp` (new, v8.10.8)**
+  - **TMAG5273 index:** the firmware scans the I2C bus and checks the chip's ID ("TI"), so a missing sensor is reported clearly (this was S-9 in KK3). The range is ±40 mT. TMAG was found  faulty.
+  - **Self-calibration over two turns with no radio measurements:** it measures half steps per turn from index to index, and the two turns must agree within ±1 full step. It also records the background field per angle, the index threshold and the direction of rotation (`rot_sig`). Prints `RADAR_CAL` and `RADAR_HOME`.
+  - **Time-triggered cycles:** each cycle is 6 s and starts at `UTC mod 6 s = 0` (NTP in smooth mode). A sweep is 24 angles of 15°, and the angle comes from the cycle number.
+    - 0–0.8 s: the motor moves.
+    - At 1.0 s: the coils are off (hard deadline).
+    - 1.0–5.0 s: beacons are recorded.
+    - The rest of the cycle: analysis, TFT, web and buttons.
+  - **Beacon capture:** promiscuous receive, filtered on the router's BSSID. It logs the median, the mean (sub-dB) and the spread, plus the channel with a channel-change flag. The BSSID is never printed.
+  - **Motion:** the plate always turns forward (no backlash). Every pass of the index is logged as `INDEX err_steps=` and re-references the angle scale.
+  - **Fit after every sweep:** a Gaussian with a floor, wrapped to ±180°, is fitted to the last sweep and to the average of all sweeps. It reports θ0, σ, FWHM = 2.355·σ, **peak** (A, the lobe above the floor, in dB), **floor** (C, leakage plus room, in dBm) and front-to-back. They are named peak and floor so they aren't mixed up with boards A and C. The fit uses float math with an exp table and takes well under a second. The first version used double math and took about 15 s, which skipped the angles 0–45° in every turn of the night run. The values for each sweep are now cleared whenever a new sweep starts, not only at 0°. Before, the skipped angles kept the first sweep's values and drew a false lobe at about 15°.
+  - **TFT:** shows a polar plot (blue = average, orange = current sweep, red = θ0) and θ0, FWHM, F/B, calibration state, Wi-Fi and IP.
+  - **Buttons:** D0 pauses and resumes, D1 recalibrates, D2 resets the average. Presses are caught by interrupts and acted on at the end of the current cycle (within 6 s).
+  - **Web page (port 80):** local subnet only, no JavaScript. `/` shows the polar view and the fit (refreshes every 15 s), and `/api/radar` gives JSON.
+  - **`/control`:** buttons to pause or resume, recalibrate, reset the average and set the label (POST `/cmd` only, label checked), plus the last 40 events, which are every Serial line except SWEEP, with a time stamp. This is for battery use with no Serial monitor.
+  - **`/log.txt`:** holds 12,000 cycles = 20 h in PSRAM. `/log.txt?since=<cycle>` returns only newer lines.
+  - **SHT31-D (steam test, 8.6b):** found at 0x45 or 0x44 by reading its status register with a CRC check. It is read after every window. `temp_c`, `rh`, `heater` and `label` are stored with every cycle and shown on the TFT, the web page and `/api/radar`. `/control` has a heater on/off button for drying between runs.
+  - **Raw CSV in flash (`include/lab8_radar_data_logger.h`, from `data_logger.h`, `counters.md` and `data_integritet.md`):** 10-minute files named `/wifi_radar_YYYY-MM-DD_HHMM.csv` (UTC).
+    - Every row has an ISO-8601 UTC timestamp with ms, `seq`, `data_family` and `data_carrier`.
+    - One row per router beacon (`radar_steam`), plus one `lab8_radar_angle_measurement` row per angle that holds the full SWEEP line.
+    - The rows are flushed once per angle.
+    - The files live in the 960 KB `ffat` partition, which holds about 20 min; the oldest files are deleted when it is full.
+    - `/files` lists and serves them, and `tools/fetch_raw.py` copies them to the PC.
+  - **Open-loop setting:** half steps per turn, set on `/control` and stored in NVS. It is used when no TMAG is found.
+  - **Serial commands:** `p`, `k`, `l <label>`, `r`, `s`, `h`.
+- **`tools/radar_analyze.py`**
+  - Reads phase 2 logs: uses `rssi_mean_dbm`, drops `ch_flag=1`, `at_rest=0` and `n=0`, finds the angle count from the log, wraps the fit, and adds `--label`.
+  - Averages every valid cycle for each angle, so a turn no longer has to be complete. Before, one night log used only 1 of 79 turns.
+  - Phase 2 lines are keyed by `cycle=`, so merged or overlapping downloads and reboots count each cycle once.
+  - Prints the time span, the largest gap and how many lines were dropped and why. New option `--after "YYYY-MM-DD HH:MM"`.
+  - Warns about missing angles. Prints the correlation for neighbouring turns and for all pairs of turns: neighbours high but all pairs low means the angle scale drifts.
+  - New `--humidity`: compares RSSI with RH after removing the angle pattern. Prints the slope in dB per %RH and a table per label, for example free, cold, 40C … 100C, free2.
+  - New `--derotate`: estimates a constant drift per turn and undoes it. On the night log: +3.95°/turn, front-to-back 13.3 dB after the correction.
+  - Phase 1 output is unchanged (run 1 gives the same θ0 = 151.7° ± 2.0° as before).
+- **`platformio.ini`:** new env `radar_phase2` (board `adafruit_feather_esp32s3_reversetft`, Adafruit GFX and ST7789 libraries).
+
+## Network
+- Host name `lab8-radar` with the DHCP reservation `192.168.32.53`. This does not clash with A (`lab8-esp32`, .50), B (.51) or C (.52), so the old board A can run at the same time.
+
+## Pinout (Reverse TFT Feather)
+| Function | Pin |
+|---|---|
+| ULN2003 IN1–IN4 | A1 (GPIO17), A2 (GPIO16), A3 (GPIO15), A4 (GPIO14) |
+| STEMMA QT / Qwiic | SDA GPIO3, SCL GPIO4, powered by GPIO7 (TFT_I2C_POWER) |
+| TMAG5273 A1 | 0x35 | 
+| SHT31-D | 0x45 (or 0x44) |
+| TFT ST7789 240×135 | on-board (CS 42, DC 40, RST 41, backlight 45) |
+| Buttons | D0 GPIO0, D1 GPIO1, D2 GPIO2 |
+
+## How to run
+```
+pio run -e radar_phase2 -t upload
+pio device monitor -e radar_phase2          # optional, when on USB
+curl http://lab8-radar.local/log.txt > run.log    # or http://192.168.32.53/log.txt
+python tools/radar_analyze.py run.log --label phase2
+```
+
+## Test
+- [x] Compiles for `adafruit_feather_esp32s3_reversetft` (arduino-esp32 2.0.17): 60 % flash, 22 % RAM
+- [x] On-board fit checked on synthetic sweeps (θ0 = 5°, 150°, 180°, 350°): error under 1°
+- [x] `radar_analyze.py`: phase 1 run 1 gives the same result as before, and the synthetic phase 2 log gives 149.4° ± 0.9°
+- [ ] P2-1: `RADAR_CAL ok=1`, turn1 and turn2 within ±2 half steps, `rot=consistent`
+- [ ] Index field 15–40 mT (`CAL_INDEX peak_mt`)
+- [X] `at_rest=1` and `jitter_us` < 1000 for 99 % of cycles (NFR-RT-7)
+- [X] About 39 beacons per window (`n=`)
+- [X] All 24 angles in every turn; `FIT_TIME ms` under 1000
+- [X] Turn-to-turn correlation > 0.3 (`radar_analyze.py`)
+- [ ] `INDEX err_steps` within ±2 half steps over 1 h
+- [X] Web page and `/log.txt` work on power bank (no USB data)
+- [X] CSV: new file every 10 min, `seq` without gaps across a reboot, `fetch_raw.py` keeps up
+- [ ] P2-2: θ0 follows the router to a second position within ±15°
+- [ ] Compare θ0, FWHM and F/B with phase 1 (θ0 148.4° ± 2.7°, FWHM 69°, F/B 7.2 dB)
+
+## Known limits
+- Flash holds only ~20 min of raw rows (~2.5 MB/h), so `fetch_raw.py --loop 600` must run while measuring.
+- Downloading a 10-min file (~0.4 MB) may delay one measuring cycle; that cycle is flagged `at_rest=0`.
+- Single-board firmware: no slaves B and C (2a/2b) and no cable mode (±180°).
+- The angle increases in the direction the plate turns. With the shaft locked, the plate turns the opposite way to a free shaft.
+
+## Security
+- [X] `git status` checked: no `include/wifi_credentials.h`, certificates or passwords
+- The router BSSID and MAC addresses are never printed on Serial, the TFT or the web
+- The web page answers only the local subnet (SEC-4). The `/control` actions change state over plain HTTP (no SEC-8 yet). This is accepted because they only affect the measurement and no secrets are shown or accepted.
+
+
 
 ## Note: AI support
 

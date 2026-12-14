@@ -5,6 +5,7 @@
 .vscode/ipch
 include/wifi_credentials.h
 logs/
+data/
 build/
 docs/*.pptx
 __pycache__/
